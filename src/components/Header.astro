@@ -396,7 +396,9 @@ import { navLinks, siteConfig } from '../data/portfolio';
     if (!siteHeader || !siteFooter) return;
     const headerHeight = siteHeader.offsetHeight || 84;
     const footerTop = siteFooter.getBoundingClientRect().top;
-    siteHeader.classList.toggle('is-inverted', footerTop <= headerHeight * 0.5);
+    const atBottom =
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
+    siteHeader.classList.toggle('is-inverted', footerTop <= headerHeight || atBottom);
   }
 
   let ticking = false;
@@ -412,6 +414,7 @@ import { navLinks, siteConfig } from '../data/portfolio';
   };
 
   window.addEventListener('scroll', onScrollOrResize, { passive: true });
+  window.visualViewport?.addEventListener('resize', onScrollOrResize, { passive: true });
   window.addEventListener(
     'resize',
     () => {

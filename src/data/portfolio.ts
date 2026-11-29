@@ -35,7 +35,7 @@ export const siteConfig = {
   description:
     'Computer Engineer & Frontend Developer crafting fast, detail-driven Webflow, React, and Astro web experiences. Independent freelancer & Heden Studio developer.',
   url: 'https://andresarrias.me',
-  email: 'andresarriasc@gmail.com',
+  email: 'andresarrias.dev@gmail.com',
   locationShort: 'MARACAIBO, VE (GMT-4)',
   locationFull: 'MARACAIBO, VENEZUELA',
   availability: 'AVAILABLE FOR FREELANCE',
