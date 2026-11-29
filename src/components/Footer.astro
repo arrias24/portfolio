@@ -89,11 +89,23 @@ const footerWordmarkChars = Array.from(fullWordmark);
       </nav>
 
       <div class="footer-contact">
-        <a href={`mailto:${siteConfig.email}`} class="footer-email">
-          <span class="footer-mask">
-            <span class="footer-mask__inner footer-mask__inner--email">{siteConfig.email}</span>
-          </span>
-        </a>
+        <div class="footer-email-row">
+          <a href={`mailto:${siteConfig.email}`} class="footer-email">
+            <span class="footer-mask">
+              <span class="footer-mask__inner footer-mask__inner--email">{siteConfig.email}</span>
+            </span>
+          </a>
+          <button
+            type="button"
+            class="footer-copy-btn"
+            data-copy-email={siteConfig.email}
+            data-copy-label={content.footer.copyEmail}
+            data-copied-label={content.footer.copiedEmail}
+            aria-label={content.footer.copyEmailAria}
+          >
+            {content.footer.copyEmail}
+          </button>
+        </div>
 
         <ul class="footer-socials" aria-label={content.footer.socialsAria}>
           {
@@ -166,6 +178,31 @@ const footerWordmarkChars = Array.from(fullWordmark);
     repulsionForce: 28,
     ease: 0.08,
   });
+
+  // Copy email to clipboard with visual feedback
+  const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+  if (copyBtn) {
+    let resetTimer: number | undefined;
+    copyBtn.addEventListener('click', async () => {
+      const email = copyBtn.dataset.copyEmail;
+      const defaultLabel = copyBtn.dataset.copyLabel || 'Copy';
+      const copiedLabel = copyBtn.dataset.copiedLabel || 'Copied ✓';
+      if (!email) return;
+
+      try {
+        await navigator.clipboard.writeText(email);
+        copyBtn.textContent = copiedLabel;
+        copyBtn.classList.add('is-copied');
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          copyBtn.textContent = defaultLabel;
+          copyBtn.classList.remove('is-copied');
+        }, 2000);
+      } catch {
+        window.location.href = `mailto:${email}`;
+      }
+    });
+  }
 
   // Trigger letter-by-letter wordmark animation only once the user reaches the bottom of the footer
   const footerInner = document.querySelector<HTMLElement>('.footer-inner');
@@ -446,6 +483,37 @@ const footerWordmarkChars = Array.from(fullWordmark);
     gap: clamp(1.25rem, 2.4vh, 2rem);
   }
 
+  .footer-email-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.85rem 1rem;
+  }
+
+  .footer-copy-btn {
+    padding: 0.38rem 0.85rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--footer-border);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--footer-muted);
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .footer-copy-btn:hover,
+  .footer-copy-btn:focus-visible,
+  .footer-copy-btn.is-copied {
+    color: var(--footer-text);
+    border-color: var(--footer-text);
+    background-color: var(--footer-surface);
+  }
+
   .footer-email {
     position: relative;
     display: inline-block;
@@ -641,6 +709,7 @@ const footerWordmarkChars = Array.from(fullWordmark);
       align-items: flex-start;
     }
 
+    .footer-email-row,
     .footer-socials {
       justify-content: flex-start;
     }

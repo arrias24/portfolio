@@ -75,7 +75,7 @@ const { projectsSection, projects } = getPortfolioContent(lang);
                     >
                       {slide.image ? (
                         typeof slide.image === 'string' ? (
-                          <img src={slide.image} alt={slide.alt} loading="lazy" />
+                          <img src={slide.image} alt={slide.alt} loading="lazy" decoding="async" />
                         ) : (
                           <Image
                             src={slide.image}
@@ -85,6 +85,7 @@ const { projectsSection, projects } = getPortfolioContent(lang);
                             format="webp"
                             quality={85}
                             loading="lazy"
+                            decoding="async"
                           />
                         )
                       ) : (
@@ -167,7 +168,7 @@ const { projectsSection, projects } = getPortfolioContent(lang);
       });
     });
 
-    // Keyboard navigation (ArrowLeft / ArrowRight) on card stack and tabs
+    // Keyboard navigation (ArrowLeft / ArrowRight) on card stack and dot controls
     deck.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
       const target = event.target as HTMLElement | null;
@@ -178,14 +179,24 @@ const { projectsSection, projects } = getPortfolioContent(lang);
       const next =
         event.key === 'ArrowRight' ? (current + 1) % total : (current - 1 + total) % total;
       setActive(next);
+      if (target.closest('.stack-dots')) {
+        dots[next]?.focus();
+      }
     });
 
-    // Magnetic layered parallax & touch swipe gestures
+    // Magnetic layered parallax & touch swipe gestures with live drag feedback
     const stack = deck.querySelector<HTMLElement>('.card-stack');
 
     if (stack) {
       let touchStartX = 0;
       let touchStartY = 0;
+      let isHorizontalSwipe = false;
+
+      const resetDrag = () => {
+        isHorizontalSwipe = false;
+        stack.classList.remove('is-dragging');
+        stack.style.setProperty('--drag-x', '0px');
+      };
 
       stack.addEventListener(
         'touchstart',
@@ -194,6 +205,26 @@ const { projectsSection, projects } = getPortfolioContent(lang);
           if (!touch) return;
           touchStartX = touch.clientX;
           touchStartY = touch.clientY;
+          isHorizontalSwipe = false;
+        },
+        { passive: true }
+      );
+
+      stack.addEventListener(
+        'touchmove',
+        (event) => {
+          const touch = event.changedTouches[0];
+          if (!touch) return;
+          const dx = touch.clientX - touchStartX;
+          const dy = touch.clientY - touchStartY;
+          if (!isHorizontalSwipe && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            isHorizontalSwipe = true;
+            stack.classList.add('is-dragging');
+          }
+          if (isHorizontalSwipe) {
+            const clamped = Math.max(-48, Math.min(48, dx * 0.45));
+            stack.style.setProperty('--drag-x', `${clamped.toFixed(1)}px`);
+          }
         },
         { passive: true }
       );
@@ -202,6 +233,7 @@ const { projectsSection, projects } = getPortfolioContent(lang);
         'touchend',
         (event) => {
           const touch = event.changedTouches[0];
+          resetDrag();
           if (!touch) return;
           const dx = touch.clientX - touchStartX;
           const dy = touch.clientY - touchStartY;
@@ -214,6 +246,8 @@ const { projectsSection, projects } = getPortfolioContent(lang);
         },
         { passive: true }
       );
+
+      stack.addEventListener('touchcancel', resetDrag, { passive: true });
     }
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -224,7 +258,28 @@ const { projectsSection, projects } = getPortfolioContent(lang);
       let targetY = 0;
       let currentX = 0;
       let currentY = 0;
+      let cachedRect: DOMRect | null = null;
+      let rectDirty = true;
       let rafId = 0;
+
+      const markDirty = () => {
+        rectDirty = true;
+      };
+
+      if ('ResizeObserver' in window) {
+        const ro = new ResizeObserver(markDirty);
+        ro.observe(stack);
+      }
+      window.addEventListener('resize', markDirty, { passive: true });
+      window.addEventListener('scroll', markDirty, { passive: true });
+
+      const getStackRect = () => {
+        if (rectDirty || !cachedRect) {
+          cachedRect = stack.getBoundingClientRect();
+          rectDirty = false;
+        }
+        return cachedRect;
+      };
 
       const animateMagnet = () => {
         currentX += (targetX - currentX) * 0.12;
@@ -250,8 +305,13 @@ const { projectsSection, projects } = getPortfolioContent(lang);
         }
       };
 
+      stack.addEventListener('pointerenter', () => {
+        rectDirty = true;
+        getStackRect();
+      });
+
       stack.addEventListener('pointermove', (event) => {
-        const rect = stack.getBoundingClientRect();
+        const rect = getStackRect();
         if (rect.width === 0 || rect.height === 0) return;
 
         const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
@@ -370,11 +430,13 @@ const { projectsSection, projects } = getPortfolioContent(lang);
   .card-stack {
     --mx: 0;
     --my: 0;
+    --drag-x: 0px;
     position: relative;
     width: 100%;
     max-width: 600px;
     aspect-ratio: 1.12 / 1;
     perspective: 1000px;
+    touch-action: pan-y;
   }
 
   .stack-card {
@@ -385,12 +447,20 @@ const { projectsSection, projects } = getPortfolioContent(lang);
     border-radius: var(--radius-lg);
     overflow: hidden;
     border: none;
-    will-change: transform, translate;
     transition:
       transform var(--duration-slow) var(--ease-out),
       background-color var(--duration-slow) var(--ease-out),
       box-shadow var(--duration-base) var(--ease-out),
       opacity var(--duration-slow) var(--ease-out);
+  }
+
+  .card-stack.is-magnetic .stack-card,
+  .card-stack.is-dragging .stack-card {
+    will-change: transform, translate;
+  }
+
+  .card-stack.is-dragging .stack-card {
+    transition: none;
   }
 
   .stack-card img {
@@ -403,7 +473,7 @@ const { projectsSection, projects } = getPortfolioContent(lang);
   .stack-card[data-position='0'] {
     z-index: 3;
     transform: translate(7%, 5%) rotateY(calc(var(--mx) * 3.5deg)) rotateX(calc(var(--my) * -3.5deg));
-    translate: calc(var(--mx) * 16px) calc(var(--my) * 14px);
+    translate: calc(var(--mx) * 16px + var(--drag-x)) calc(var(--my) * 14px);
     background-color: var(--card-front);
   }
 

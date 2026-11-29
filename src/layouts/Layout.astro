@@ -1,12 +1,9 @@
 ---
-import '@fontsource/plus-jakarta-sans/300.css';
-import '@fontsource/plus-jakarta-sans/400.css';
-import '@fontsource/plus-jakarta-sans/500.css';
-import '@fontsource/plus-jakarta-sans/600.css';
-import '@fontsource/plus-jakarta-sans/700.css';
-import '@fontsource/sansation/300.css';
-import '@fontsource/sansation/400.css';
-import '@fontsource/sansation/700.css';
+import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource/sansation/latin-300.css';
+import '@fontsource/sansation/latin-400.css';
+import '@fontsource/sansation/latin-700.css';
+import sansationBoldUrl from '@fontsource/sansation/files/sansation-latin-700-normal.woff2?url';
 
 import SEO from '../components/SEO.astro';
 import { getPortfolioContent, type Locale } from '../data/portfolio';
@@ -33,10 +30,11 @@ const content = getPortfolioContent(lang);
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="dark">
+<html lang={lang} data-theme="dark" data-intro={enableIntro ? '1' : '0'}>
   <head>
     <SEO lang={lang} title={title} description={description} noindex={noindex} />
-    <script is:inline define:vars={{ enableIntro }}>
+    <link rel="preload" href={sansationBoldUrl} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
       (() => {
         let stored = null;
         try {
@@ -57,6 +55,7 @@ const content = getPortfolioContent(lang);
           try {
             introSeen = sessionStorage.getItem('intro-seen') === '1';
           } catch {}
+          const enableIntro = document.documentElement.dataset.intro === '1';
           if (enableIntro && !introSeen && (!window.location.hash || window.location.hash === '#home')) {
             document.documentElement.classList.add('has-intro');
           }

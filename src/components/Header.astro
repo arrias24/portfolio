@@ -47,6 +47,7 @@ const resolveHref = (href: string) => {
       <a
         href={content.header.langSwitchHref}
         class="lang-switch"
+        data-lang-switch
         aria-label={content.header.langSwitchAria}
         hreflang={lang === 'en' ? 'es' : 'en'}
       >
@@ -172,11 +173,15 @@ const resolveHref = (href: string) => {
     });
   });
 
-  // Mobile drawer toggle (smooth transition, Escape, click-outside, scroll lock & focus management)
+  // Mobile drawer toggle (smooth transition, Escape, click-outside, scroll lock & native focus trap)
   const menuToggle = document.getElementById('menu-toggle') as HTMLButtonElement | null;
   const mobileDrawer = document.getElementById('mobile-drawer');
   const mobileLinks = document.querySelectorAll<HTMLAnchorElement>('[data-mobile-link]');
   const siteHeaderEl = document.getElementById('site-header');
+  const inertTargets = [
+    document.getElementById('main-content'),
+    document.querySelector<HTMLElement>('.site-footer'),
+  ].filter((el): el is HTMLElement => Boolean(el));
 
   function setMenuOpen(open: boolean, returnFocus = false) {
     if (!menuToggle || !mobileDrawer) return;
@@ -185,6 +190,13 @@ const resolveHref = (href: string) => {
     mobileDrawer.classList.toggle('is-open', open);
     mobileDrawer.setAttribute('aria-hidden', String(!open));
     document.body.classList.toggle('is-menu-open', open);
+    inertTargets.forEach((el) => {
+      if (open) {
+        el.setAttribute('inert', '');
+      } else {
+        el.removeAttribute('inert');
+      }
+    });
     if (open) {
       mobileDrawer.removeAttribute('inert');
       mobileLinks[0]?.focus();
@@ -193,6 +205,16 @@ const resolveHref = (href: string) => {
       if (returnFocus) menuToggle.focus();
     }
   }
+
+  // Preserve current section hash when switching language
+  const langSwitch = document.querySelector<HTMLAnchorElement>('[data-lang-switch]');
+  langSwitch?.addEventListener('click', () => {
+    const hash = window.location.hash;
+    if (hash && hash !== '#home') {
+      const base = langSwitch.getAttribute('href')?.split('#')[0] || '/';
+      langSwitch.setAttribute('href', `${base}${hash}`);
+    }
+  });
 
   menuToggle?.addEventListener('click', () => {
     const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
@@ -306,9 +328,12 @@ const resolveHref = (href: string) => {
 
   function scrollToSection(id: string) {
     const headerHeight = siteHeader?.offsetHeight || 84;
+    const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth';
 
     if (id === 'home') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior });
       return;
     }
 
@@ -320,7 +345,7 @@ const resolveHref = (href: string) => {
     const anchorTop = anchor.getBoundingClientRect().top + window.scrollY;
     const targetY = Math.max(0, anchorTop - headerHeight - 24);
 
-    window.scrollTo({ top: targetY, behavior: 'smooth' });
+    window.scrollTo({ top: targetY, behavior });
   }
 
   function lockSectionDuringScroll(id: string) {
@@ -431,6 +456,16 @@ const resolveHref = (href: string) => {
     },
     { passive: true }
   );
+
+  // Sync navigation and scroll position on browser Back / Forward
+  window.addEventListener('popstate', () => {
+    if (sections.length === 0) return;
+    const targetId = window.location.hash.slice(1) || 'home';
+    if (!sectionIds.includes(targetId)) return;
+    setActiveNav(targetId, true);
+    lockSectionDuringScroll(targetId);
+    scrollToSection(targetId);
+  });
 
   // Release scroll lock early if browser supports scrollend
   window.addEventListener('scrollend', () => {

@@ -23,9 +23,10 @@ const { servicesSection, services } = getPortfolioContent(lang);
         services.map((service, index) => {
           const panelId = `service-panel-${service.number}`;
           const buttonId = `service-trigger-${service.number}`;
+          const isInitialOpen = index === 0;
           return (
             <div
-              class="service-item"
+              class:list={['service-item', { 'is-open': isInitialOpen }]}
               data-service-card
               data-reveal="up"
               data-reveal-delay={String(index * 90)}
@@ -35,7 +36,7 @@ const { servicesSection, services } = getPortfolioContent(lang);
                   type="button"
                   class="service-trigger"
                   id={buttonId}
-                  aria-expanded="false"
+                  aria-expanded={isInitialOpen ? 'true' : 'false'}
                   aria-controls={panelId}
                   data-service-trigger
                 >
@@ -75,7 +76,11 @@ const { servicesSection, services } = getPortfolioContent(lang);
                         ))}
                       </ul>
 
-                      <a href={service.ctaHref} class="btn btn-primary service-cta">
+                      <a
+                        href={service.ctaHref}
+                        class="btn btn-primary service-cta"
+                        data-service-cta={`${servicesSection.inquiryPrefix} ${service.title}`}
+                      >
                         <span>{service.ctaLabel}</span>
                         <span class="btn-arrow btn-arrow--ne" aria-hidden="true">↗</span>
                       </a>
@@ -104,9 +109,12 @@ const { servicesSection, services } = getPortfolioContent(lang);
 </section>
 
 <script>
-  const cards = document.querySelectorAll<HTMLElement>('[data-service-card]');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-service-card]'));
+  const triggers = cards
+    .map((card) => card.querySelector<HTMLButtonElement>('[data-service-trigger]'))
+    .filter((btn): btn is HTMLButtonElement => Boolean(btn));
 
-  cards.forEach((card) => {
+  cards.forEach((card, index) => {
     const trigger = card.querySelector<HTMLButtonElement>('[data-service-trigger]');
     if (!trigger) return;
 
@@ -122,6 +130,37 @@ const { servicesSection, services } = getPortfolioContent(lang);
       if (!isOpen) {
         card.classList.add('is-open');
         trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    // WAI-ARIA Accordion keyboard navigation
+    trigger.addEventListener('keydown', (event) => {
+      if (triggers.length === 0) return;
+      let nextIndex = -1;
+      if (event.key === 'ArrowDown') {
+        nextIndex = (index + 1) % triggers.length;
+      } else if (event.key === 'ArrowUp') {
+        nextIndex = (index - 1 + triggers.length) % triggers.length;
+      } else if (event.key === 'Home') {
+        nextIndex = 0;
+      } else if (event.key === 'End') {
+        nextIndex = triggers.length - 1;
+      }
+      if (nextIndex !== -1) {
+        event.preventDefault();
+        triggers[nextIndex]?.focus();
+      }
+    });
+  });
+
+  // Pre-fill contact message with selected service context when clicking a service CTA
+  document.querySelectorAll<HTMLAnchorElement>('[data-service-cta]').forEach((cta) => {
+    cta.addEventListener('click', () => {
+      const prompt = cta.dataset.serviceCta;
+      const messageInput = document.getElementById('contact-message') as HTMLTextAreaElement | null;
+      if (prompt && messageInput && !messageInput.value.trim()) {
+        messageInput.value = `${prompt}\n`;
+        messageInput.dispatchEvent(new Event('input'));
       }
     });
   });

@@ -20,7 +20,13 @@ const aboutData = about.data;
     </h2>
 
     <div class="about-editorial">
-      <p class="about-statement" data-reveal="up" data-reveal-delay="80" set:html={about.statementHtml} />
+      <p class="about-statement" data-reveal="up" data-reveal-delay="80">
+        {
+          about.statement.map((seg) =>
+            seg.strong ? <strong>{seg.text}</strong> : seg.text
+          )
+        }
+      </p>
 
       <aside class="about-mantra" aria-label={about.mantraAria} data-reveal="up" data-reveal-delay="120">
         <h3 class="about-mantra__title">{about.mantraTitle}</h3>
@@ -30,8 +36,20 @@ const aboutData = about.data;
       </aside>
 
       <div class="about-columns">
-        <p data-reveal="up" data-reveal-delay="160" set:html={about.col1Html} />
-        <p data-reveal="up" data-reveal-delay="240" set:html={about.col2Html} />
+        <p data-reveal="up" data-reveal-delay="160">
+          {
+            about.col1.map((seg) =>
+              seg.strong ? <strong>{seg.text}</strong> : seg.text
+            )
+          }
+        </p>
+        <p data-reveal="up" data-reveal-delay="240">
+          {
+            about.col2.map((seg) =>
+              seg.strong ? <strong>{seg.text}</strong> : seg.text
+            )
+          }
+        </p>
       </div>
     </div>
 

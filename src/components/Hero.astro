@@ -91,7 +91,13 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
         </div>
       </div>
 
-      <p class="hero-subtitle" set:html={content.hero.subtitleHtml} />
+      <p class="hero-subtitle">
+        {
+          content.hero.subtitle.map((seg) =>
+            seg.strong ? <strong>{seg.text}</strong> : seg.text
+          )
+        }
+      </p>
 
       <div class="hero-ctas">
         <a href="#contact" class="btn btn-primary">

@@ -5,6 +5,11 @@ import hedenStudio from '../assets/projects/heden-studio/03-studio.png';
 
 export type Locale = 'en' | 'es';
 
+export interface TextSegment {
+  text: string;
+  strong?: boolean;
+}
+
 export interface ProjectItem {
   id: string;
   title: string;
@@ -81,8 +86,14 @@ export const portfolioContent = {
       langSwitchHref: '/es/',
     },
     hero: {
-      subtitleHtml:
-        '<strong>Computer Engineer</strong> &amp; <strong>Frontend Developer</strong> crafting fast, detail&#8209;driven <strong>Webflow &amp; React</strong> experiences.',
+      subtitle: [
+        { text: 'Computer Engineer', strong: true },
+        { text: ' & ' },
+        { text: 'Frontend Developer', strong: true },
+        { text: ' crafting fast, detail\u2011driven ' },
+        { text: 'Webflow & React', strong: true },
+        { text: ' experiences.' },
+      ] as readonly TextSegment[],
       primaryCta: "Let's Talk",
       secondaryCta: 'View Projects',
       availability: 'AVAILABLE FOR FREELANCE',
@@ -93,16 +104,31 @@ export const portfolioContent = {
       dividerLabel: 'ABOUT',
       headingPrefix: 'The Engineer',
       headingStrong: 'Behind the interface',
-      statementHtml:
-        "I'm <strong>Andrés Arrias</strong>, a <strong>Computer Engineer</strong> who found in <strong>frontend development</strong> the place where logic and creativity meet.",
+      statement: [
+        { text: "I'm " },
+        { text: 'Andrés Arrias', strong: true },
+        { text: ', a ' },
+        { text: 'Computer Engineer', strong: true },
+        { text: ' who found in ' },
+        { text: 'frontend development', strong: true },
+        { text: ' the place where logic and creativity meet.' },
+      ] as readonly TextSegment[],
       mantraAria: 'Personal philosophy',
       mantraTitle: 'Keep moving.',
       mantraText:
         'The world changes, needs grow, and technologies evolve. I learn and adapt right alongside them.',
-      col1Html:
-        'Although my degree gave me tools from many areas of computing, I chose <strong>frontend</strong> because it lets me be creative and, above all, see what I build &mdash; work that anyone can experience with no technical barriers in the way.',
-      col2Html:
-        "What sets me apart is that I don't let details slip: every pixel, every transition, and every code decision is made with the intention of delivering something polished and efficient. To me, a project isn't just a deliverable &mdash; it's a piece of who I am.",
+      col1: [
+        { text: 'Although my degree gave me tools from many areas of computing, I chose ' },
+        { text: 'frontend', strong: true },
+        {
+          text: ' because it lets me be creative and, above all, see what I build — work that anyone can experience with no technical barriers in the way.',
+        },
+      ] as readonly TextSegment[],
+      col2: [
+        {
+          text: "What sets me apart is that I don't let details slip: every pixel, every transition, and every code decision is made with the intention of delivering something polished and efficient. To me, a project isn't just a deliverable — it's a piece of who I am.",
+        },
+      ] as readonly TextSegment[],
       ledgerAria: 'Profile details',
       labels: {
         availability: 'Availability',
@@ -202,6 +228,7 @@ export const portfolioContent = {
       headingStrong: 'reliable services',
       includedTechAria: 'Included technologies',
       whatsIncluded: "What's included",
+      inquiryPrefix: "Hi Andrés, I'm interested in:",
     },
     services: [
       {
@@ -270,6 +297,9 @@ export const portfolioContent = {
       backUpLabel: 'GO BACK UP',
       navAria: 'Footer navigation',
       socialsAria: 'Social links',
+      copyEmail: 'Copy',
+      copiedEmail: 'Copied ✓',
+      copyEmailAria: 'Copy email address to clipboard',
       rights: 'All rights reserved.',
       reproduction: 'Reproduction without permission is prohibited.',
     },
@@ -315,8 +345,14 @@ export const portfolioContent = {
       langSwitchHref: '/',
     },
     hero: {
-      subtitleHtml:
-        '<strong>Ingeniero en Computación</strong> y <strong>Desarrollador Frontend</strong> creando experiencias rápidas y detallistas en <strong>Webflow y React</strong>.',
+      subtitle: [
+        { text: 'Ingeniero en Computación', strong: true },
+        { text: ' y ' },
+        { text: 'Desarrollador Frontend', strong: true },
+        { text: ' creando experiencias rápidas y detallistas en ' },
+        { text: 'Webflow y React', strong: true },
+        { text: '.' },
+      ] as readonly TextSegment[],
       primaryCta: 'Hablemos',
       secondaryCta: 'Ver Proyectos',
       availability: 'DISPONIBLE PARA FREELANCE',
@@ -327,16 +363,33 @@ export const portfolioContent = {
       dividerLabel: 'SOBRE MÍ',
       headingPrefix: 'El Ingeniero',
       headingStrong: 'Detrás de la interfaz',
-      statementHtml:
-        'Soy <strong>Andrés Arrias</strong>, <strong>Ingeniero en Computación</strong> que encontró en el <strong>desarrollo frontend</strong> el punto donde la lógica y la creatividad se encuentran.',
+      statement: [
+        { text: 'Soy ' },
+        { text: 'Andrés Arrias', strong: true },
+        { text: ', ' },
+        { text: 'Ingeniero en Computación', strong: true },
+        { text: ' que encontró en el ' },
+        { text: 'desarrollo frontend', strong: true },
+        { text: ' el punto donde la lógica y la creatividad se encuentran.' },
+      ] as readonly TextSegment[],
       mantraAria: 'Filosofía personal',
       mantraTitle: 'Seguir en movimiento.',
       mantraText:
         'El mundo cambia, las necesidades crecen y la tecnología evoluciona. Aprendo y me adapto al mismo ritmo.',
-      col1Html:
-        'Aunque mi carrera me dio herramientas de distintas áreas de la computación, elegí el <strong>frontend</strong> porque me permite ser creativo y, sobre todo, ver lo que construyo &mdash; trabajo que cualquiera puede experimentar sin barreras técnicas de por medio.',
-      col2Html:
-        'Lo que me diferencia es que no dejo escapar los detalles: cada píxel, cada transición y cada decisión de código busca entregar algo pulido y eficiente. Para mí, un proyecto no es solo un entregable &mdash; es una extensión de quién soy.',
+      col1: [
+        {
+          text: 'Aunque mi carrera me dio herramientas de distintas áreas de la computación, elegí el ',
+        },
+        { text: 'frontend', strong: true },
+        {
+          text: ' porque me permite ser creativo y, sobre todo, ver lo que construyo — trabajo que cualquiera puede experimentar sin barreras técnicas de por medio.',
+        },
+      ] as readonly TextSegment[],
+      col2: [
+        {
+          text: 'Lo que me diferencia es que no dejo escapar los detalles: cada píxel, cada transición y cada decisión de código busca entregar algo pulido y eficiente. Para mí, un proyecto no es solo un entregable — es una extensión de quién soy.',
+        },
+      ] as readonly TextSegment[],
       ledgerAria: 'Detalles del perfil',
       labels: {
         availability: 'Disponibilidad',
@@ -436,6 +489,7 @@ export const portfolioContent = {
       headingStrong: 'servicios confiables',
       includedTechAria: 'Tecnologías incluidas',
       whatsIncluded: 'Qué incluye',
+      inquiryPrefix: 'Hola Andrés, me interesa:',
     },
     services: [
       {
@@ -504,6 +558,9 @@ export const portfolioContent = {
       backUpLabel: 'VOLVER ARRIBA',
       navAria: 'Navegación del pie de página',
       socialsAria: 'Redes sociales',
+      copyEmail: 'Copiar',
+      copiedEmail: 'Copiado ✓',
+      copyEmailAria: 'Copiar correo electrónico al portapapeles',
       rights: 'Todos los derechos reservados.',
       reproduction: 'Prohibida su reproducción sin autorización.',
     },

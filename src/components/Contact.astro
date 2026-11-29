@@ -60,6 +60,7 @@ const { contact } = getPortfolioContent(lang);
             id="contact-name"
             name="name"
             required
+            maxlength="120"
             autocomplete="name"
             placeholder={contact.namePlaceholder}
             class="form-input"
@@ -73,6 +74,7 @@ const { contact } = getPortfolioContent(lang);
             id="contact-email"
             name="email"
             required
+            maxlength="160"
             autocomplete="email"
             placeholder={contact.emailPlaceholder}
             class="form-input"
@@ -86,6 +88,7 @@ const { contact } = getPortfolioContent(lang);
           id="contact-message"
           name="message"
           rows="3"
+          maxlength="2000"
           placeholder={contact.messagePlaceholder}
           class="form-input form-textarea"
         ></textarea>
