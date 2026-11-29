@@ -1,41 +1,46 @@
 ---
+import BrandMarkDef from './BrandMarkDef.astro';
 import SectionDivider from './SectionDivider.astro';
-import { siteConfig } from '../data/portfolio';
+import { getPortfolioContent, siteConfig, type Locale } from '../data/portfolio';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'en' } = Astro.props;
+const { contact } = getPortfolioContent(lang);
 ---
 
 <section class="section-block contact-section" id="contact" aria-labelledby="contact-heading" data-contact>
   <div class="contact-pattern" aria-hidden="true">
     <svg class="contact-pattern__defs" width="0" height="0" focusable="false">
       <defs>
-        <g id="contact-aa-mark" fill="none" stroke="currentColor" stroke-linejoin="miter" stroke-linecap="butt">
-          <path d="M7 63 L30 14 L47 50 L24 50" />
-          <path d="M55 63 L78 14 L95 50 L72 50" />
-        </g>
+        <BrandMarkDef id="contact-aa-mark" />
       </defs>
     </svg>
 
-    <svg class="contact-mark contact-mark--tl" data-contact-mark data-depth="24" viewBox="0 0 104 68" stroke-width="6">
+    <svg class="contact-mark aa-float-mark contact-mark--tl" data-contact-mark data-depth="24" viewBox="0 0 104 68" stroke-width="6">
       <use href="#contact-aa-mark" />
     </svg>
-    <svg class="contact-mark contact-mark--tr" data-contact-mark data-depth="-20" viewBox="0 0 104 68" stroke-width="5">
+    <svg class="contact-mark aa-float-mark contact-mark--tr" data-contact-mark data-depth="-20" viewBox="0 0 104 68" stroke-width="5">
       <use href="#contact-aa-mark" />
     </svg>
-    <svg class="contact-mark contact-mark--bl" data-contact-mark data-depth="-22" viewBox="0 0 104 68" stroke-width="5.5">
+    <svg class="contact-mark aa-float-mark contact-mark--bl" data-contact-mark data-depth="-22" viewBox="0 0 104 68" stroke-width="5.5">
       <use href="#contact-aa-mark" />
     </svg>
-    <svg class="contact-mark contact-mark--br" data-contact-mark data-depth="26" viewBox="0 0 104 68" stroke-width="5.5">
+    <svg class="contact-mark aa-float-mark contact-mark--br" data-contact-mark data-depth="26" viewBox="0 0 104 68" stroke-width="5.5">
       <use href="#contact-aa-mark" />
     </svg>
   </div>
 
   <div class="container contact-inner">
-    <SectionDivider number="04" label="CONTACT" />
+    <SectionDivider number="04" label={contact.dividerLabel} />
 
     <div class="contact-header" data-reveal="up">
       <h2 class="contact-heading" id="contact-heading">
-        <strong>Contact me</strong>
-        <span>Good work starts</span>
-        <strong>with good communication</strong>
+        <strong>{contact.headingLine1}</strong>
+        <span>{contact.headingLine2}</span>
+        <strong>{contact.headingLine3}</strong>
       </h2>
     </div>
 
@@ -43,43 +48,45 @@ import { siteConfig } from '../data/portfolio';
       class="contact-form"
       id="contact-form"
       data-email={siteConfig.email}
+      data-error-msg={contact.errorValidation}
+      data-success-msg={contact.successMailto}
       novalidate
     >
       <div class="form-row-split">
         <div class="form-field" data-reveal="up" data-reveal-delay="60">
-          <label for="contact-name" class="form-label">YOUR NAME*</label>
+          <label for="contact-name" class="form-label">{contact.nameLabel}</label>
           <input
             type="text"
             id="contact-name"
             name="name"
             required
             autocomplete="name"
-            placeholder="Your full name"
+            placeholder={contact.namePlaceholder}
             class="form-input"
           />
         </div>
 
         <div class="form-field" data-reveal="up" data-reveal-delay="120">
-          <label for="contact-email" class="form-label">YOUR EMAIL*</label>
+          <label for="contact-email" class="form-label">{contact.emailLabel}</label>
           <input
             type="email"
             id="contact-email"
             name="email"
             required
             autocomplete="email"
-            placeholder="you@example.com"
+            placeholder={contact.emailPlaceholder}
             class="form-input"
           />
         </div>
       </div>
 
       <div class="form-field" data-reveal="up" data-reveal-delay="180">
-        <label for="contact-message" class="form-label">HOW CAN I HELP YOU</label>
+        <label for="contact-message" class="form-label">{contact.messageLabel}</label>
         <textarea
           id="contact-message"
           name="message"
           rows="3"
-          placeholder="Tell me about your project, timeline, or idea..."
+          placeholder={contact.messagePlaceholder}
           class="form-input form-textarea"
         ></textarea>
       </div>
@@ -87,7 +94,7 @@ import { siteConfig } from '../data/portfolio';
       <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
 
       <div class="form-actions" data-reveal="up" data-reveal-delay="240">
-        <button type="submit" class="btn btn-primary send-btn">SEND</button>
+        <button type="submit" class="btn btn-primary send-btn">{contact.submitLabel}</button>
       </div>
     </form>
   </div>
@@ -98,6 +105,8 @@ import { siteConfig } from '../data/portfolio';
 
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
   const statusEl = document.getElementById('form-status');
+  const nameInput = document.getElementById('contact-name') as HTMLInputElement | null;
+  const emailInput = document.getElementById('contact-email') as HTMLInputElement | null;
   const messageInput = document.getElementById('contact-message') as HTMLTextAreaElement | null;
 
   const syncTextareaHeight = () => {
@@ -108,6 +117,14 @@ import { siteConfig } from '../data/portfolio';
 
   messageInput?.addEventListener('input', syncTextareaHeight);
 
+  [nameInput, emailInput].forEach((input) => {
+    input?.addEventListener('input', () => {
+      if (input.getAttribute('aria-invalid') === 'true') {
+        input.removeAttribute('aria-invalid');
+      }
+    });
+  });
+
   form?.addEventListener('submit', (event) => {
     event.preventDefault();
     if (!statusEl) return;
@@ -117,18 +134,34 @@ import { siteConfig } from '../data/portfolio';
     const email = String(formData.get('email') || '').trim();
     const message = String(formData.get('message') || '').trim();
 
-    if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      statusEl.textContent = 'Please enter your name and a valid email address.';
+    const nameInvalid = !name;
+    const emailInvalid = !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    nameInput?.setAttribute('aria-invalid', String(nameInvalid));
+    emailInput?.setAttribute('aria-invalid', String(emailInvalid));
+
+    if (nameInvalid || emailInvalid) {
+      statusEl.textContent =
+        form.dataset.errorMsg || 'Please enter your name and a valid email address.';
       statusEl.dataset.state = 'error';
+      if (nameInvalid) {
+        nameInput?.focus();
+      } else {
+        emailInput?.focus();
+      }
       return;
     }
+
+    nameInput?.removeAttribute('aria-invalid');
+    emailInput?.removeAttribute('aria-invalid');
 
     const targetEmail = form.dataset.email || 'andresarrias.dev@gmail.com';
     const subject = encodeURIComponent(`Portfolio inquiry from ${name}`);
     const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
 
     window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
-    statusEl.textContent = 'Opening your email client to send the message.';
+    statusEl.textContent =
+      form.dataset.successMsg || 'Opening your email client to send the message.';
     statusEl.dataset.state = 'success';
     form.reset();
     if (messageInput) {
@@ -175,7 +208,6 @@ import { siteConfig } from '../data/portfolio';
     color: var(--watermark);
     overflow: visible;
     transform: translate3d(var(--px), var(--py), 0) rotate(var(--base-rot));
-    will-change: transform, translate, rotate;
   }
 
   .contact-mark--tl {
@@ -184,7 +216,7 @@ import { siteConfig } from '../data/portfolio';
     left: 4%;
     width: clamp(120px, 14vw, 210px);
     opacity: 0.85;
-    animation: contact-float-a 9s ease-in-out infinite;
+    animation: aa-float-a 9s ease-in-out infinite;
     animation-delay: -1.5s;
   }
 
@@ -194,7 +226,7 @@ import { siteConfig } from '../data/portfolio';
     right: 5%;
     width: clamp(105px, 12.5vw, 185px);
     opacity: 0.65;
-    animation: contact-float-b 10s ease-in-out infinite;
+    animation: aa-float-b 10s ease-in-out infinite;
     animation-delay: -4.2s;
   }
 
@@ -204,7 +236,7 @@ import { siteConfig } from '../data/portfolio';
     left: 6%;
     width: clamp(125px, 15vw, 225px);
     opacity: 0.7;
-    animation: contact-float-b 10.5s ease-in-out infinite reverse;
+    animation: aa-float-b 10.5s ease-in-out infinite reverse;
     animation-delay: -2.8s;
   }
 
@@ -214,40 +246,8 @@ import { siteConfig } from '../data/portfolio';
     right: 5%;
     width: clamp(110px, 13vw, 195px);
     opacity: 0.8;
-    animation: contact-float-a 9.5s ease-in-out infinite reverse;
+    animation: aa-float-a 9.5s ease-in-out infinite reverse;
     animation-delay: -5.4s;
-  }
-
-  @keyframes contact-float-a {
-    0%,
-    100% {
-      translate: 0 0;
-      rotate: 0deg;
-    }
-    35% {
-      translate: 10px -18px;
-      rotate: 2.5deg;
-    }
-    70% {
-      translate: -8px 12px;
-      rotate: -2deg;
-    }
-  }
-
-  @keyframes contact-float-b {
-    0%,
-    100% {
-      translate: 0 0;
-      rotate: 0deg;
-    }
-    40% {
-      translate: -11px -16px;
-      rotate: -2.8deg;
-    }
-    75% {
-      translate: 9px 14px;
-      rotate: 2deg;
-    }
   }
 
   .contact-header {
@@ -387,6 +387,10 @@ import { siteConfig } from '../data/portfolio';
     background-color: var(--border-strong);
   }
 
+  .form-input[aria-invalid='true'] {
+    border-bottom-color: var(--color-error);
+  }
+
   .form-status {
     min-height: 1.5rem;
     text-align: center;
@@ -395,7 +399,7 @@ import { siteConfig } from '../data/portfolio';
   }
 
   .form-status[data-state='error'] {
-    color: #f87171;
+    color: var(--color-error);
   }
 
   .form-actions {

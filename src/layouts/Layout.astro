@@ -1,41 +1,63 @@
 ---
+import '@fontsource/plus-jakarta-sans/300.css';
+import '@fontsource/plus-jakarta-sans/400.css';
+import '@fontsource/plus-jakarta-sans/500.css';
+import '@fontsource/plus-jakarta-sans/600.css';
+import '@fontsource/plus-jakarta-sans/700.css';
+import '@fontsource/sansation/300.css';
+import '@fontsource/sansation/400.css';
+import '@fontsource/sansation/700.css';
+
 import SEO from '../components/SEO.astro';
+import { getPortfolioContent, type Locale } from '../data/portfolio';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
 interface Props {
+  lang?: Locale;
   title?: string;
   description?: string;
+  noindex?: boolean;
+  enableIntro?: boolean;
 }
 
-const { title, description } = Astro.props;
+const {
+  lang = 'en',
+  title,
+  description,
+  noindex = false,
+  enableIntro = true,
+} = Astro.props;
+
+const content = getPortfolioContent(lang);
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang={lang} data-theme="dark">
   <head>
-    <SEO title={title} description={description} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Sansation:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap"
-      rel="stylesheet"
-    />
-    <script is:inline>
+    <SEO lang={lang} title={title} description={description} noindex={noindex} />
+    <script is:inline define:vars={{ enableIntro }}>
       (() => {
         let stored = null;
         try {
           stored = localStorage.getItem('theme');
         } catch {}
-        const theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
+        const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+        const theme =
+          stored === 'light' || stored === 'dark' ? stored : prefersLight ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', theme);
+        const themeMeta = document.getElementById('theme-color-meta');
+        if (themeMeta) {
+          themeMeta.setAttribute('content', theme === 'light' ? '#f6f6f4' : '#111111');
+        }
+
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           document.documentElement.classList.add('has-reveal');
-          if (!window.location.hash || window.location.hash === '#home') {
-            if ('scrollRestoration' in history) {
-              history.scrollRestoration = 'manual';
-            }
-            window.scrollTo(0, 0);
+          let introSeen = false;
+          try {
+            introSeen = sessionStorage.getItem('intro-seen') === '1';
+          } catch {}
+          if (enableIntro && !introSeen && (!window.location.hash || window.location.hash === '#home')) {
             document.documentElement.classList.add('has-intro');
           }
         }
@@ -43,7 +65,7 @@ const { title, description } = Astro.props;
     </script>
   </head>
   <body>
-    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <a href="#main-content" class="skip-link">{content.skipLink}</a>
     <slot />
     <script>
       const revealNodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));

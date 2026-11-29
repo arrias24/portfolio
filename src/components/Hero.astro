@@ -1,5 +1,13 @@
 ---
-import { siteConfig } from '../data/portfolio';
+import BrandMarkDef from './BrandMarkDef.astro';
+import { getPortfolioContent, siteConfig, type Locale } from '../data/portfolio';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'en' } = Astro.props;
+const content = getPortfolioContent(lang);
 
 const firstChars = Array.from(siteConfig.wordmarkFirst);
 const lastChars = Array.from(siteConfig.wordmarkLast);
@@ -9,10 +17,7 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
   <div class="hero-pattern" aria-hidden="true">
     <svg class="hero-pattern__defs" width="0" height="0" focusable="false">
       <defs>
-        <g id="hero-aa-mark" fill="none" stroke="currentColor" stroke-linejoin="miter" stroke-linecap="butt">
-          <path d="M7 63 L30 14 L47 50 L24 50" />
-          <path d="M55 63 L78 14 L95 50 L72 50" />
-        </g>
+        <BrandMarkDef id="hero-aa-mark" />
         <filter id="hero-lens-distort" x="-20%" y="-20%" width="140%" height="140%">
           <feTurbulence
             type="fractalNoise"
@@ -33,22 +38,22 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
       </defs>
     </svg>
 
-    <svg class="hero-mark hero-mark--tl" data-hero-mark data-depth="26" viewBox="0 0 104 68" stroke-width="6.5">
+    <svg class="hero-mark aa-float-mark hero-mark--tl" data-hero-mark data-depth="26" viewBox="0 0 104 68" stroke-width="6.5">
       <use href="#hero-aa-mark" />
     </svg>
-    <svg class="hero-mark hero-mark--tr" data-hero-mark data-depth="-20" viewBox="0 0 104 68" stroke-width="5">
+    <svg class="hero-mark aa-float-mark hero-mark--tr" data-hero-mark data-depth="-20" viewBox="0 0 104 68" stroke-width="5">
       <use href="#hero-aa-mark" />
     </svg>
-    <svg class="hero-mark hero-mark--ct" data-hero-mark data-depth="15" viewBox="0 0 104 68" stroke-width="4.5">
+    <svg class="hero-mark aa-float-mark hero-mark--ct" data-hero-mark data-depth="15" viewBox="0 0 104 68" stroke-width="4.5">
       <use href="#hero-aa-mark" />
     </svg>
-    <svg class="hero-mark hero-mark--ml" data-hero-mark data-depth="-24" viewBox="0 0 104 68" stroke-width="5.5">
+    <svg class="hero-mark aa-float-mark hero-mark--ml" data-hero-mark data-depth="-24" viewBox="0 0 104 68" stroke-width="5.5">
       <use href="#hero-aa-mark" />
     </svg>
-    <svg class="hero-mark hero-mark--mr" data-hero-mark data-depth="30" viewBox="0 0 104 68" stroke-width="6">
+    <svg class="hero-mark aa-float-mark hero-mark--mr" data-hero-mark data-depth="30" viewBox="0 0 104 68" stroke-width="6">
       <use href="#hero-aa-mark" />
     </svg>
-    <svg class="hero-mark hero-mark--bl" data-hero-mark data-depth="-18" viewBox="0 0 104 68" stroke-width="5.5">
+    <svg class="hero-mark aa-float-mark hero-mark--bl" data-hero-mark data-depth="-18" viewBox="0 0 104 68" stroke-width="5.5">
       <use href="#hero-aa-mark" />
     </svg>
   </div>
@@ -86,28 +91,25 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
         </div>
       </div>
 
-      <p class="hero-subtitle">
-        <strong>Computer Engineer</strong> &amp; <strong>Frontend Developer</strong> crafting fast,
-        detail&#8209;driven <strong>Webflow &amp; React</strong> experiences.
-      </p>
+      <p class="hero-subtitle" set:html={content.hero.subtitleHtml} />
 
       <div class="hero-ctas">
         <a href="#contact" class="btn btn-primary">
-          <span>Let&apos;s Talk</span>
+          <span>{content.hero.primaryCta}</span>
           <span class="btn-arrow btn-arrow--ne" aria-hidden="true">↗</span>
         </a>
         <a href="#projects" class="btn btn-ghost">
-          <span>View Projects</span>
+          <span>{content.hero.secondaryCta}</span>
           <span class="btn-arrow btn-arrow--down" aria-hidden="true">↓</span>
         </a>
       </div>
     </div>
 
     <div class="hero-meta">
-      <span class="hero-meta__left">{siteConfig.availability}</span>
+      <span class="hero-meta__left">{content.hero.availability}</span>
 
-      <a href="#about" class="hero-scroll-cue" aria-label="Scroll to About section">
-        <span>Scroll</span>
+      <a href="#about" class="hero-scroll-cue" aria-label={content.hero.scrollAria}>
+        <span>{content.hero.scrollLabel}</span>
         <span class="hero-scroll-cue__track" aria-hidden="true">
           <span class="hero-scroll-cue__bar" />
         </span>
@@ -129,9 +131,13 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
   import { initWordmarkLens } from '../scripts/wordmarkLens';
   import { initLocalTime } from '../scripts/localTime';
 
-  // Sequenced Home intro: 1) Letter-by-letter name -> 2) Floating AA marks fly in -> 3) Texts, CTAs & Header
+  // Fast, non-blocking Home intro (runs once per session)
   const docEl = document.documentElement;
   if (docEl.classList.contains('has-intro')) {
+    try {
+      sessionStorage.setItem('intro-seen', '1');
+    } catch {}
+
     if (window.scrollY > 40) {
       docEl.classList.add('intro-letters', 'intro-marks', 'intro-ui', 'intro-done');
     } else {
@@ -143,15 +149,15 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
 
       window.setTimeout(() => {
         docEl.classList.add('intro-marks');
-      }, 1150);
+      }, 360);
 
       window.setTimeout(() => {
         docEl.classList.add('intro-ui');
-      }, 1750);
+      }, 620);
 
       window.setTimeout(() => {
         docEl.classList.add('intro-done');
-      }, 2450);
+      }, 950);
     }
   }
 
@@ -204,13 +210,12 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
     opacity: var(--mark-opacity);
     overflow: visible;
     transform: translate3d(var(--px), var(--py), 0) rotate(var(--base-rot));
-    will-change: transform, translate, rotate;
   }
 
   :global(html.has-intro:not(.intro-done)) .hero-mark {
     transition:
-      transform 950ms var(--ease-out) var(--enter-delay),
-      opacity 800ms var(--ease-out) var(--enter-delay);
+      transform 720ms var(--ease-out) var(--enter-delay),
+      opacity 600ms var(--ease-out) var(--enter-delay);
   }
 
   :global(html.has-intro:not(.intro-marks)) .hero-mark {
@@ -227,7 +232,7 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
     top: 7%;
     left: 4%;
     width: clamp(130px, 16vw, 235px);
-    animation: hero-float-a 8.5s ease-in-out infinite;
+    animation: aa-float-a 8.5s ease-in-out infinite;
     animation-delay: -1.2s;
   }
 
@@ -236,11 +241,11 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
     --mark-opacity: 0.65;
     --enter-x: 24vw;
     --enter-y: -22vh;
-    --enter-delay: 70ms;
+    --enter-delay: 50ms;
     top: 11%;
     right: 5%;
     width: clamp(110px, 13.5vw, 195px);
-    animation: hero-float-b 9.5s ease-in-out infinite;
+    animation: aa-float-b 9.5s ease-in-out infinite;
     animation-delay: -3.4s;
   }
 
@@ -249,11 +254,11 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
     --mark-opacity: 0.45;
     --enter-x: 0vw;
     --enter-y: -24vh;
-    --enter-delay: 140ms;
+    --enter-delay: 100ms;
     top: 8%;
     left: 55%;
     width: clamp(80px, 9vw, 130px);
-    animation: hero-float-c 7.5s ease-in-out infinite;
+    animation: aa-float-c 7.5s ease-in-out infinite;
     animation-delay: -2.1s;
   }
 
@@ -262,11 +267,11 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
     --mark-opacity: 0.55;
     --enter-x: -26vw;
     --enter-y: 0vh;
-    --enter-delay: 110ms;
+    --enter-delay: 80ms;
     top: 50%;
     left: 5%;
     width: clamp(92px, 11vw, 155px);
-    animation: hero-float-b 10.5s ease-in-out infinite reverse;
+    animation: aa-float-b 10.5s ease-in-out infinite reverse;
     animation-delay: -5.2s;
   }
 
@@ -275,11 +280,11 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
     --mark-opacity: 0.8;
     --enter-x: 26vw;
     --enter-y: 12vh;
-    --enter-delay: 40ms;
+    --enter-delay: 30ms;
     bottom: 14%;
     right: 6%;
     width: clamp(140px, 17.5vw, 255px);
-    animation: hero-float-a 11s ease-in-out infinite reverse;
+    animation: aa-float-a 11s ease-in-out infinite reverse;
     animation-delay: -4s;
   }
 
@@ -288,56 +293,12 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
     --mark-opacity: 0.55;
     --enter-x: -14vw;
     --enter-y: 26vh;
-    --enter-delay: 170ms;
+    --enter-delay: 120ms;
     bottom: 12%;
     left: 20%;
     width: clamp(98px, 12vw, 170px);
-    animation: hero-float-c 9s ease-in-out infinite;
+    animation: aa-float-c 9s ease-in-out infinite;
     animation-delay: -6.5s;
-  }
-
-  @keyframes hero-float-a {
-    0%,
-    100% {
-      translate: 0 0;
-      rotate: 0deg;
-    }
-    33% {
-      translate: 10px -18px;
-      rotate: 2.5deg;
-    }
-    66% {
-      translate: -8px 12px;
-      rotate: -2deg;
-    }
-  }
-
-  @keyframes hero-float-b {
-    0%,
-    100% {
-      translate: 0 0;
-      rotate: 0deg;
-    }
-    35% {
-      translate: -12px -16px;
-      rotate: -3deg;
-    }
-    70% {
-      translate: 10px 14px;
-      rotate: 2deg;
-    }
-  }
-
-  @keyframes hero-float-c {
-    0%,
-    100% {
-      translate: 0 0;
-      rotate: 0deg;
-    }
-    50% {
-      translate: 8px -20px;
-      rotate: 3.5deg;
-    }
   }
 
   .hero-inner {
@@ -397,6 +358,9 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
     clip-path: circle(var(--lr) at var(--lx) var(--ly));
     pointer-events: none;
     user-select: none;
+  }
+
+  .hero-wordmark-wrap.is-lens-active .hero-wordmark-lens {
     will-change: clip-path;
   }
 
@@ -406,6 +370,9 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
       calc(var(--ly) - var(--lens-pad));
     transform: scale(1.24);
     filter: url(#hero-lens-distort);
+  }
+
+  .hero-wordmark-wrap.is-lens-active .hero-wordmark--magnified {
     will-change: transform;
   }
 

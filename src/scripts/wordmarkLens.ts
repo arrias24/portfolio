@@ -37,7 +37,28 @@ export function initWordmarkLens(
   let currentScale = 5.5;
   let lastClientX = 0;
   let lastClientY = 0;
+  let cachedRect: DOMRect | null = null;
+  let rectDirty = true;
   let rafId = 0;
+
+  const markDirty = () => {
+    rectDirty = true;
+  };
+
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(markDirty);
+    ro.observe(lensEl);
+  }
+  window.addEventListener('resize', markDirty, { passive: true });
+  window.addEventListener('scroll', markDirty, { passive: true });
+
+  const getLensRect = () => {
+    if (rectDirty || !cachedRect) {
+      cachedRect = lensEl.getBoundingClientRect();
+      rectDirty = false;
+    }
+    return cachedRect;
+  };
 
   const getLensRadius = () =>
     Math.max(minRadius, Math.min(maxRadius, window.innerWidth * viewportRatio));
@@ -79,7 +100,8 @@ export function initWordmarkLens(
   };
 
   wrapEl.addEventListener('pointerenter', (event) => {
-    const rect = lensEl.getBoundingClientRect();
+    rectDirty = true;
+    const rect = getLensRect();
     targetX = event.clientX - rect.left;
     targetY = event.clientY - rect.top;
     if (currentR < 1) {
@@ -95,7 +117,7 @@ export function initWordmarkLens(
   });
 
   wrapEl.addEventListener('pointermove', (event) => {
-    const rect = lensEl.getBoundingClientRect();
+    const rect = getLensRect();
     targetX = event.clientX - rect.left;
     targetY = event.clientY - rect.top;
 

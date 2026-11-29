@@ -1,14 +1,21 @@
 ---
 import SectionDivider from './SectionDivider.astro';
-import { services } from '../data/portfolio';
+import { getPortfolioContent, type Locale } from '../data/portfolio';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'en' } = Astro.props;
+const { servicesSection, services } = getPortfolioContent(lang);
 ---
 
 <section class="section-block" id="services" aria-labelledby="services-heading">
   <div class="container">
-    <SectionDivider number="03" label="SERVICES" />
+    <SectionDivider number="03" label={servicesSection.dividerLabel} />
 
     <h2 class="section-heading" id="services-heading" data-reveal="up">
-      Tailored set of <strong>reliable services</strong>
+      {servicesSection.headingPrefix} <strong>{servicesSection.headingStrong}</strong>
     </h2>
 
     <div class="services-list" data-services-accordion>
@@ -55,7 +62,7 @@ import { services } from '../data/portfolio';
                     <div class="service-panel__left">
                       <p class="service-description">{service.description}</p>
 
-                      <ul class="service-tags" aria-label="Included technologies">
+                      <ul class="service-tags" aria-label={servicesSection.includedTechAria}>
                         {service.tags.map((tag, tIdx) => (
                           <li class="service-tag">
                             <span>{tag}</span>
@@ -75,7 +82,7 @@ import { services } from '../data/portfolio';
                     </div>
 
                     <div class="service-panel__right">
-                      <span class="service-deliverables__label">What&apos;s included</span>
+                      <span class="service-deliverables__label">{servicesSection.whatsIncluded}</span>
                       <ul class="service-deliverables">
                         {service.deliverables.map((item) => (
                           <li class="service-deliverable">

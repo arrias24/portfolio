@@ -1,25 +1,34 @@
 ---
-import { siteConfig } from '../data/portfolio';
+import BrandMarkDef from './BrandMarkDef.astro';
+import { getPortfolioContent, siteConfig, type Locale } from '../data/portfolio';
 
-const footerLinks = [
-  { label: 'GO BACK UP', href: '#home' },
-  { label: 'ABOUT ME', href: '#about' },
-  { label: 'PROJECTS', href: '#projects' },
-  { label: 'SERVICES', href: '#services' },
-  { label: 'CONTACT', href: '#contact' },
-];
+interface Props {
+  lang?: Locale;
+  isHome?: boolean;
+}
 
-const footerWordmarkChars = Array.from('ANDRES ARRIAS');
+const { lang = 'en', isHome = true } = Astro.props;
+const content = getPortfolioContent(lang);
+const baseHomeHref = lang === 'es' ? '/es/' : '/';
+const resolveHref = (href: string) => {
+  if (isHome) return href;
+  return href === '#home' ? baseHomeHref : `${baseHomeHref}${href}`;
+};
+
+const footerLinks = content.navLinks.map((item) => ({
+  label: item.id === 'home' ? content.footer.backUpLabel : item.label.toUpperCase(),
+  href: resolveHref(item.href),
+}));
+
+const fullWordmark = `${siteConfig.wordmarkFirst} ${siteConfig.wordmarkLast}`;
+const footerWordmarkChars = Array.from(fullWordmark);
 ---
 
 <footer class="site-footer" data-footer>
   <div class="footer-pattern" aria-hidden="true">
     <svg class="footer-lens-defs" width="0" height="0" focusable="false">
       <defs>
-        <g id="footer-aa-mark" fill="none" stroke="currentColor" stroke-linejoin="miter" stroke-linecap="butt">
-          <path d="M7 63 L30 14 L47 50 L24 50" />
-          <path d="M55 63 L78 14 L95 50 L72 50" />
-        </g>
+        <BrandMarkDef id="footer-aa-mark" />
         <filter id="footer-lens-distort" x="-20%" y="-20%" width="140%" height="140%">
           <feTurbulence
             type="fractalNoise"
@@ -40,13 +49,13 @@ const footerWordmarkChars = Array.from('ANDRES ARRIAS');
       </defs>
     </svg>
 
-    <svg class="footer-mark footer-mark--tr" data-footer-mark data-depth="22" viewBox="0 0 104 68" stroke-width="5.5">
+    <svg class="footer-mark aa-float-mark footer-mark--tr" data-footer-mark data-depth="22" viewBox="0 0 104 68" stroke-width="5.5">
       <use href="#footer-aa-mark" />
     </svg>
-    <svg class="footer-mark footer-mark--ct" data-footer-mark data-depth="-16" viewBox="0 0 104 68" stroke-width="4.5">
+    <svg class="footer-mark aa-float-mark footer-mark--ct" data-footer-mark data-depth="-16" viewBox="0 0 104 68" stroke-width="4.5">
       <use href="#footer-aa-mark" />
     </svg>
-    <svg class="footer-mark footer-mark--ml" data-footer-mark data-depth="18" viewBox="0 0 104 68" stroke-width="5">
+    <svg class="footer-mark aa-float-mark footer-mark--ml" data-footer-mark data-depth="18" viewBox="0 0 104 68" stroke-width="5">
       <use href="#footer-aa-mark" />
     </svg>
   </div>
@@ -54,12 +63,12 @@ const footerWordmarkChars = Array.from('ANDRES ARRIAS');
   <div class="container footer-inner" data-reveal="divider">
     <p class="footer-tagline">
       <span class="footer-mask">
-        <span class="footer-mask__inner">BE BRAVE AND STAY TRUE</span>
+        <span class="footer-mask__inner">{content.footer.tagline}</span>
       </span>
     </p>
 
     <div class="footer-middle">
-      <nav aria-label="Footer navigation">
+      <nav aria-label={content.footer.navAria}>
         <ul class="footer-nav">
           {
             footerLinks.map((link, idx) => (
@@ -86,7 +95,7 @@ const footerWordmarkChars = Array.from('ANDRES ARRIAS');
           </span>
         </a>
 
-        <ul class="footer-socials" aria-label="Social links">
+        <ul class="footer-socials" aria-label={content.footer.socialsAria}>
           {
             siteConfig.socials.map((social, idx) => (
               <li class="footer-stagger footer-stagger--social" style={`--stagger-i: ${idx}`}>
@@ -123,15 +132,15 @@ const footerWordmarkChars = Array.from('ANDRES ARRIAS');
       </div>
 
       <div class="footer-wordmark-lens" data-footer-lens>
-        <div class="footer-wordmark footer-wordmark--magnified">ANDRES ARRIAS</div>
+        <div class="footer-wordmark footer-wordmark--magnified">{fullWordmark}</div>
       </div>
     </div>
 
     <div class="footer-bottom">
       <p class="footer-copyright">
-        Andres Arrias &copy; {new Date().getFullYear()}.<br />
-        All rights reserved.<br />
-        Reproduction without permission is prohibited.
+        {siteConfig.name} &copy; {new Date().getFullYear()}.<br />
+        {content.footer.rights}<br />
+        {content.footer.reproduction}
       </p>
       <p class="footer-location">{siteConfig.locationFull}</p>
     </div>
@@ -234,7 +243,6 @@ const footerWordmarkChars = Array.from('ANDRES ARRIAS');
     color: color-mix(in srgb, var(--footer-text) 5%, transparent);
     overflow: visible;
     transform: translate3d(var(--px), var(--py), 0) rotate(var(--base-rot));
-    will-change: transform, translate, rotate;
   }
 
   .footer-mark--tr {
@@ -242,7 +250,7 @@ const footerWordmarkChars = Array.from('ANDRES ARRIAS');
     top: 10%;
     right: 7%;
     width: clamp(120px, 14vw, 210px);
-    animation: footer-float-a 9.5s ease-in-out infinite;
+    animation: aa-float-a 9.5s ease-in-out infinite;
     animation-delay: -1.8s;
   }
 
@@ -251,7 +259,7 @@ const footerWordmarkChars = Array.from('ANDRES ARRIAS');
     top: 18%;
     left: 52%;
     width: clamp(82px, 9.5vw, 140px);
-    animation: footer-float-b 8.5s ease-in-out infinite;
+    animation: aa-float-b 8.5s ease-in-out infinite;
     animation-delay: -3.6s;
   }
 
@@ -260,40 +268,8 @@ const footerWordmarkChars = Array.from('ANDRES ARRIAS');
     top: 46%;
     left: 32%;
     width: clamp(92px, 10.5vw, 155px);
-    animation: footer-float-a 10.5s ease-in-out infinite reverse;
+    animation: aa-float-a 10.5s ease-in-out infinite reverse;
     animation-delay: -5.1s;
-  }
-
-  @keyframes footer-float-a {
-    0%,
-    100% {
-      translate: 0 0;
-      rotate: 0deg;
-    }
-    35% {
-      translate: 9px -16px;
-      rotate: 2.2deg;
-    }
-    70% {
-      translate: -7px 11px;
-      rotate: -1.8deg;
-    }
-  }
-
-  @keyframes footer-float-b {
-    0%,
-    100% {
-      translate: 0 0;
-      rotate: 0deg;
-    }
-    40% {
-      translate: -10px -14px;
-      rotate: -2.5deg;
-    }
-    75% {
-      translate: 8px 12px;
-      rotate: 1.8deg;
-    }
   }
 
   .footer-inner {
@@ -609,6 +585,9 @@ const footerWordmarkChars = Array.from('ANDRES ARRIAS');
     clip-path: circle(var(--lr) at var(--lx) var(--ly));
     pointer-events: none;
     user-select: none;
+  }
+
+  .footer-wordmark-wrap.is-lens-active .footer-wordmark-lens {
     will-change: clip-path;
   }
 
@@ -618,6 +597,9 @@ const footerWordmarkChars = Array.from('ANDRES ARRIAS');
       calc(var(--ly) - var(--lens-pad) - clamp(2rem, 4vh, 3.5rem));
     transform: scale(1.22);
     filter: url(#footer-lens-distort);
+  }
+
+  .footer-wordmark-wrap.is-lens-active .footer-wordmark--magnified {
     will-change: transform;
   }
 

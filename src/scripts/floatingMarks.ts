@@ -9,7 +9,9 @@ export interface FloatingMarksOptions {
 
 /**
  * Adds smooth, lerped mouse-parallax and soft local buoyancy repulsion
- * to floating background SVG marks inside a container.
+ * to floating background SVG marks inside a container, while pausing
+ * offscreen CSS animations via IntersectionObserver and caching geometry
+ * to avoid layout thrashing on pointermove.
  */
 export function initFloatingMarks(
   container: HTMLElement | null,
@@ -17,6 +19,19 @@ export function initFloatingMarks(
   options: FloatingMarksOptions = {}
 ): void {
   if (!container) return;
+
+  // Pause infinite floating animations whenever the section is outside the viewport
+  if ('IntersectionObserver' in window) {
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          container.classList.toggle('is-offscreen', !entry.isIntersecting);
+        });
+      },
+      { rootMargin: '120px 0px' }
+    );
+    visibilityObserver.observe(container);
+  }
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
@@ -32,13 +47,38 @@ export function initFloatingMarks(
   const states = marks.map((el) => ({
     el,
     depth: Number(el.dataset.depth || 20),
+    centerX: 0,
+    centerY: 0,
     tx: 0,
     ty: 0,
     cx: 0,
     cy: 0,
   }));
 
+  let containerRect: DOMRect | null = null;
+  let geometryDirty = true;
   let rafId = 0;
+
+  const measureGeometry = () => {
+    containerRect = container.getBoundingClientRect();
+    for (const s of states) {
+      const rect = s.el.getBoundingClientRect();
+      s.centerX = rect.left + rect.width / 2 - s.cx;
+      s.centerY = rect.top + rect.height / 2 - s.cy;
+    }
+    geometryDirty = false;
+  };
+
+  const markDirty = () => {
+    geometryDirty = true;
+  };
+
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(markDirty);
+    ro.observe(container);
+  }
+  window.addEventListener('resize', markDirty, { passive: true });
+  window.addEventListener('scroll', markDirty, { passive: true });
 
   const tick = () => {
     let needsMore = false;
@@ -71,9 +111,13 @@ export function initFloatingMarks(
     }
   };
 
+  container.addEventListener('pointerenter', measureGeometry);
+
   container.addEventListener('pointermove', (event) => {
-    const containerRect = container.getBoundingClientRect();
-    if (containerRect.width === 0 || containerRect.height === 0) return;
+    if (geometryDirty || !containerRect) {
+      measureGeometry();
+    }
+    if (!containerRect || containerRect.width === 0 || containerRect.height === 0) return;
 
     const nx = ((event.clientX - containerRect.left) / containerRect.width) * 2 - 1;
     const ny = ((event.clientY - containerRect.top) / containerRect.height) * 2 - 1;
@@ -82,15 +126,12 @@ export function initFloatingMarks(
       let targetX = nx * s.depth;
       let targetY = ny * s.depth;
 
-      const rect = s.el.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      const dx = centerX - event.clientX;
-      const dy = centerY - event.clientY;
+      const dx = s.centerX + s.cx - event.clientX;
+      const dy = s.centerY + s.cy - event.clientY;
       const dist = Math.hypot(dx, dy);
 
       if (dist > 1 && dist < radius) {
-        const force = Math.pow(1 - dist / radius, 2) * maxForce;
+        const force = (1 - dist / radius) ** 2 * maxForce;
         targetX += (dx / dist) * force;
         targetY += (dy / dist) * force;
       }

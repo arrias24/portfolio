@@ -1,43 +1,35 @@
 ---
-import { navLinks, siteConfig } from '../data/portfolio';
+import BrandMark from './BrandMark.astro';
+import { getPortfolioContent, type Locale } from '../data/portfolio';
+
+interface Props {
+  lang?: Locale;
+  isHome?: boolean;
+}
+
+const { lang = 'en', isHome = true } = Astro.props;
+const content = getPortfolioContent(lang);
+const baseHomeHref = lang === 'es' ? '/es/' : '/';
+const resolveHref = (href: string) => {
+  if (isHome) return href;
+  return href === '#home' ? baseHomeHref : `${baseHomeHref}${href}`;
+};
 ---
 
 <header class="site-header" id="site-header">
   <div class="container header-inner">
-    <a href="#home" class="brand-logo" aria-label={`${siteConfig.name} — Home`}>
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="48"
-        height="32"
-        viewBox="0 0 104 68"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M7 63 L30 14 L47 50 L24 50"
-          stroke="currentColor"
-          stroke-width="9.5"
-          stroke-linejoin="miter"
-          stroke-linecap="butt"
-        />
-        <path
-          d="M55 63 L78 14 L95 50 L72 50"
-          stroke="currentColor"
-          stroke-width="9.5"
-          stroke-linejoin="miter"
-          stroke-linecap="butt"
-        />
-      </svg>
+    <a href={resolveHref('#home')} class="brand-logo" aria-label={content.header.homeAria}>
+      <BrandMark width={48} height={32} strokeWidth={9.5} />
     </a>
 
-    <nav class="primary-nav" aria-label="Primary">
+    <nav class="primary-nav" aria-label={content.header.primaryNavAria}>
       <ul class="nav-list" data-nav-list>
         {
-          navLinks.map((item, idx) => (
+          content.navLinks.map((item, idx) => (
             <li>
               <a
-                href={item.href}
-                class:list={['nav-link', { 'is-active': idx === 0 }]}
+                href={resolveHref(item.href)}
+                class:list={['nav-link', { 'is-active': isHome && idx === 0 }]}
                 data-nav-link={item.id}
               >
                 <span>{item.label}</span>
@@ -52,14 +44,23 @@ import { navLinks, siteConfig } from '../data/portfolio';
     </nav>
 
     <div class="header-actions">
-      <div class="theme-switcher" role="group" aria-label="Color theme">
+      <a
+        href={content.header.langSwitchHref}
+        class="lang-switch"
+        aria-label={content.header.langSwitchAria}
+        hreflang={lang === 'en' ? 'es' : 'en'}
+      >
+        {content.header.langSwitchLabel}
+      </a>
+
+      <div class="theme-switcher" role="group" aria-label={content.header.themeGroupAria}>
         <button
           type="button"
           class="theme-btn"
           data-theme-set="light"
-          aria-label="Switch to light mode"
+          aria-label={content.header.lightModeAria}
           aria-pressed="false"
-          title="Light mode"
+          title={content.header.lightModeTitle}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -87,9 +88,9 @@ import { navLinks, siteConfig } from '../data/portfolio';
           type="button"
           class="theme-btn"
           data-theme-set="dark"
-          aria-label="Switch to dark mode"
+          aria-label={content.header.darkModeAria}
           aria-pressed="true"
-          title="Dark mode"
+          title={content.header.darkModeTitle}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -114,7 +115,7 @@ import { navLinks, siteConfig } from '../data/portfolio';
         type="button"
         class="menu-toggle"
         id="menu-toggle"
-        aria-label="Toggle navigation menu"
+        aria-label={content.header.menuToggleAria}
         aria-expanded="false"
         aria-controls="mobile-drawer"
       >
@@ -125,12 +126,12 @@ import { navLinks, siteConfig } from '../data/portfolio';
   </div>
 
   <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true" inert>
-    <nav aria-label="Mobile navigation">
+    <nav aria-label={content.header.mobileNavAria}>
       <ul class="mobile-nav-list">
         {
-          navLinks.map((item) => (
+          content.navLinks.map((item) => (
             <li>
-              <a href={item.href} class="mobile-nav-link" data-mobile-link>
+              <a href={resolveHref(item.href)} class="mobile-nav-link" data-mobile-link>
                 {item.label}
               </a>
             </li>
@@ -144,6 +145,7 @@ import { navLinks, siteConfig } from '../data/portfolio';
 <script>
   const root = document.documentElement;
   const themeButtons = document.querySelectorAll<HTMLButtonElement>('[data-theme-set]');
+  const themeMeta = document.getElementById('theme-color-meta');
 
   function syncThemeUI(theme: string) {
     themeButtons.forEach((btn) => {
@@ -151,6 +153,9 @@ import { navLinks, siteConfig } from '../data/portfolio';
       btn.setAttribute('aria-pressed', String(isMatch));
       btn.classList.toggle('is-active', isMatch);
     });
+    if (themeMeta) {
+      themeMeta.setAttribute('content', theme === 'light' ? '#f6f6f4' : '#111111');
+    }
   }
 
   const initialTheme = root.getAttribute('data-theme') || 'dark';
@@ -167,10 +172,10 @@ import { navLinks, siteConfig } from '../data/portfolio';
     });
   });
 
-  // Mobile drawer toggle (smooth transition, Escape, click-outside & resize close)
+  // Mobile drawer toggle (smooth transition, Escape, click-outside, scroll lock & focus management)
   const menuToggle = document.getElementById('menu-toggle') as HTMLButtonElement | null;
   const mobileDrawer = document.getElementById('mobile-drawer');
-  const mobileLinks = document.querySelectorAll('[data-mobile-link]');
+  const mobileLinks = document.querySelectorAll<HTMLAnchorElement>('[data-mobile-link]');
   const siteHeaderEl = document.getElementById('site-header');
 
   function setMenuOpen(open: boolean, returnFocus = false) {
@@ -179,8 +184,10 @@ import { navLinks, siteConfig } from '../data/portfolio';
     menuToggle.classList.toggle('is-open', open);
     mobileDrawer.classList.toggle('is-open', open);
     mobileDrawer.setAttribute('aria-hidden', String(!open));
+    document.body.classList.toggle('is-menu-open', open);
     if (open) {
       mobileDrawer.removeAttribute('inert');
+      mobileLinks[0]?.focus();
     } else {
       mobileDrawer.setAttribute('inert', '');
       if (returnFocus) menuToggle.focus();
@@ -435,15 +442,17 @@ import { navLinks, siteConfig } from '../data/portfolio';
 
   // Initial sync & font-ready re-alignment
   updateHeaderTheme();
-  syncActiveSectionFromScroll();
-  const initialActive = navItems.find((el) => el.dataset.navLink === activeSectionId);
-  moveIndicatorTo(initialActive, false);
+  if (sections.length > 0) {
+    syncActiveSectionFromScroll();
+    const initialActive = navItems.find((el) => el.dataset.navLink === activeSectionId);
+    moveIndicatorTo(initialActive, false);
 
-  if (document.fonts?.ready) {
-    document.fonts.ready.then(() => {
-      const currentActive = navItems.find((el) => el.dataset.navLink === activeSectionId);
-      moveIndicatorTo(currentActive, false);
-    });
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        const currentActive = navItems.find((el) => el.dataset.navLink === activeSectionId);
+        moveIndicatorTo(currentActive, false);
+      });
+    }
   }
 </script>
 
@@ -591,7 +600,33 @@ import { navLinks, siteConfig } from '../data/portfolio';
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.75rem;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 32px;
+    padding-inline: 0.55rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .lang-switch:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background-color: var(--surface);
   }
 
   .theme-switcher {

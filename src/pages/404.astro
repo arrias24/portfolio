@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getPortfolioContent } from '../data/portfolio';
+
+const { notFound } = getPortfolioContent('en');
+---
+
+<Layout
+  lang="en"
+  title={notFound.seoTitle}
+  description={notFound.seoDescription}
+  noindex={true}
+  enableIntro={false}
+>
+  <Header lang="en" isHome={false} />
+  <main id="main-content" class="not-found">
+    <div class="container not-found__inner">
+      <span class="not-found__code" aria-hidden="true">{notFound.code}</span>
+      <h1 class="section-heading not-found__heading">
+        {notFound.headingPrefix} <strong>{notFound.headingStrong}</strong>
+      </h1>
+      <p class="not-found__description">{notFound.description}</p>
+      <a href="/" class="btn btn-primary not-found__cta">
+        <span>{notFound.cta}</span>
+        <span class="btn-arrow btn-arrow--ne" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </main>
+  <Footer lang="en" isHome={false} />
+</Layout>
+
+<style>
+  .not-found {
+    min-height: calc(100svh - var(--header-height));
+    display: flex;
+    align-items: center;
+    padding-block: clamp(4rem, 10vh, 8rem);
+  }
+
+  .not-found__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .not-found__code {
+    font-family: var(--font-display);
+    font-size: clamp(0.85rem, 1.2vw, 1rem);
+    letter-spacing: 0.16em;
+    color: var(--text-muted);
+  }
+
+  .not-found__heading {
+    margin-top: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .not-found__description {
+    max-width: 46ch;
+    font-size: clamp(0.98rem, 1.2vw, 1.12rem);
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+
+  .not-found__cta {
+    margin-top: 2.25rem;
+  }
+</style>

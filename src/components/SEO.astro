@@ -1,7 +1,8 @@
 ---
-import { siteConfig } from '../data/portfolio';
+import { getPortfolioContent, siteConfig, type Locale } from '../data/portfolio';
 
 interface Props {
+  lang?: Locale;
   title?: string;
   description?: string;
   ogImage?: string;
@@ -9,14 +10,20 @@ interface Props {
 }
 
 const {
-  title = siteConfig.title,
-  description = siteConfig.description,
+  lang = 'en',
   ogImage = '/og-image.png',
   noindex = false,
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? siteConfig.url);
-const ogImageURL = new URL(ogImage, Astro.site ?? siteConfig.url);
+const content = getPortfolioContent(lang);
+const title = Astro.props.title ?? content.seo.title;
+const description = Astro.props.description ?? content.seo.description;
+
+const baseUrl = Astro.site ?? siteConfig.url;
+const canonicalURL = new URL(Astro.url.pathname, baseUrl);
+const ogImageURL = new URL(ogImage, baseUrl);
+const enURL = new URL('/', baseUrl);
+const esURL = new URL('/es/', baseUrl);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -28,8 +35,8 @@ const jsonLd = {
       alternateName: 'Andres Arrias',
       url: siteConfig.url,
       email: `mailto:${siteConfig.email}`,
-      jobTitle: siteConfig.role,
-      description: siteConfig.description,
+      jobTitle: content.seo.role,
+      description,
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Maracaibo',
@@ -52,9 +59,9 @@ const jsonLd = {
       '@type': 'WebSite',
       '@id': `${siteConfig.url}/#website`,
       url: siteConfig.url,
-      name: siteConfig.title,
-      description: siteConfig.description,
-      inLanguage: 'en',
+      name: title,
+      description,
+      inLanguage: lang,
       publisher: { '@id': `${siteConfig.url}/#person` },
     },
   ],
@@ -67,11 +74,21 @@ const jsonLd = {
 <meta name="description" content={description} />
 <meta name="author" content={siteConfig.name} />
 <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
-<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)" />
-<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#111111" id="theme-color-meta" />
 
 <link rel="canonical" href={canonicalURL} />
+{
+  !noindex && (
+    <>
+      <link rel="alternate" hreflang="en" href={enURL} />
+      <link rel="alternate" hreflang="es" href={esURL} />
+      <link rel="alternate" hreflang="x-default" href={enURL} />
+    </>
+  )
+}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 
 <!-- Open Graph -->
@@ -80,7 +97,8 @@ const jsonLd = {
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:site_name" content={siteConfig.name} />
-<meta property="og:locale" content="en_US" />
+<meta property="og:locale" content={content.seo.ogLocale} />
+<meta property="og:locale:alternate" content={lang === 'en' ? 'es_ES' : 'en_US'} />
 <meta property="og:image" content={ogImageURL} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />

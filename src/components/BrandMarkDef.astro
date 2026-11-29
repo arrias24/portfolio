@@ -1,0 +1,12 @@
+---
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<g id={id} fill="none" stroke="currentColor" stroke-linejoin="miter" stroke-linecap="butt">
+  <path d="M7 63 L30 14 L47 50 L24 50" />
+  <path d="M55 63 L78 14 L95 50 L72 50" />
+</g>

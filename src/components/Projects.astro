@@ -1,15 +1,22 @@
 ---
 import { Image } from 'astro:assets';
 import SectionDivider from './SectionDivider.astro';
-import { projects } from '../data/portfolio';
+import { getPortfolioContent, type Locale } from '../data/portfolio';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'en' } = Astro.props;
+const { projectsSection, projects } = getPortfolioContent(lang);
 ---
 
 <section class="section-block" id="projects" aria-labelledby="projects-heading">
   <div class="container">
-    <SectionDivider number="02" label="PROJECTS" />
+    <SectionDivider number="02" label={projectsSection.dividerLabel} />
 
     <h2 class="section-heading" id="projects-heading" data-reveal="up">
-      Exclusive selection of <strong>featured projects</strong>
+      {projectsSection.headingPrefix} <strong>{projectsSection.headingStrong}</strong>
     </h2>
 
     <div class="projects-list">
@@ -26,7 +33,7 @@ import { projects } from '../data/portfolio';
               <div class="project-info" data-reveal="up">
                 <h3 class="project-title">{project.title}</h3>
 
-                <ul class="project-badges" aria-label="Project capabilities">
+                <ul class="project-badges" aria-label={projectsSection.capabilitiesAria}>
                   {project.badges.map((badge, bIdx) => (
                     <li class="project-badge">
                       <span>{badge}</span>
@@ -48,7 +55,7 @@ import { projects } from '../data/portfolio';
                   class="btn btn-secondary project-cta"
                 >
                   <span class="project-cta__dash" aria-hidden="true" />
-                  <span>Visit Project</span>
+                  <span>{projectsSection.visitCta}</span>
                 </a>
               </div>
 
@@ -56,7 +63,7 @@ import { projects } from '../data/portfolio';
                 <div
                   class="card-stack"
                   role="region"
-                  aria-label={`${project.title} preview gallery`}
+                  aria-label={`${project.title} ${projectsSection.galleryAriaSuffix}`}
                 >
                   {project.slides.map((slide, sIdx) => (
                     <button
@@ -64,7 +71,7 @@ import { projects } from '../data/portfolio';
                       class="stack-card"
                       data-slide-card={sIdx}
                       data-position={sIdx}
-                      aria-label={`Show slide ${sIdx + 1}: ${slide.label}`}
+                      aria-label={`${projectsSection.showSlidePrefix} ${sIdx + 1}: ${slide.label}`}
                     >
                       {slide.image ? (
                         typeof slide.image === 'string' ? (
@@ -90,15 +97,14 @@ import { projects } from '../data/portfolio';
                 </div>
 
                 <div class="stack-controls">
-                  <div class="stack-dots" role="tablist" aria-label="Select project preview">
+                  <div class="stack-dots" role="group" aria-label={projectsSection.slideControlsAria}>
                     {project.slides.map((slide, sIdx) => (
                       <button
                         type="button"
-                        role="tab"
                         class:list={['stack-dot', { 'is-active': sIdx === 0 }]}
                         data-slide-dot={sIdx}
-                        aria-selected={sIdx === 0 ? 'true' : 'false'}
-                        aria-label={`View ${slide.label}`}
+                        aria-current={sIdx === 0 ? 'true' : 'false'}
+                        aria-label={`${projectsSection.viewSlidePrefix} ${slide.label}`}
                       />
                     ))}
                   </div>
@@ -138,7 +144,7 @@ import { projects } from '../data/portfolio';
       dots.forEach((dot, idx) => {
         const active = idx === activeIndex;
         dot.classList.toggle('is-active', active);
-        dot.setAttribute('aria-selected', String(active));
+        dot.setAttribute('aria-current', String(active));
       });
 
       if (counter) {
@@ -461,10 +467,22 @@ import { projects } from '../data/portfolio';
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.65rem;
+    gap: 0.15rem;
   }
 
   .stack-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 36px;
+    padding-inline: 0.35rem;
+    border-radius: var(--radius-pill);
+  }
+
+  .stack-dot::before {
+    content: '';
+    display: block;
     width: 8px;
     height: 8px;
     border-radius: 9999px;
@@ -474,11 +492,11 @@ import { projects } from '../data/portfolio';
       background-color var(--duration-fast) var(--ease-out);
   }
 
-  .stack-dot:hover {
+  .stack-dot:hover::before {
     background-color: var(--text-secondary);
   }
 
-  .stack-dot.is-active {
+  .stack-dot.is-active::before {
     width: 26px;
     background-color: var(--text);
   }

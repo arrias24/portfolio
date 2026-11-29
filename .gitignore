@@ -23,3 +23,8 @@ pnpm-debug.log*
 # IDE
 .vscode/
 .idea/
+
+# Local design & reference assets (not used in build)
+Iconos/
+assets/
+versiones/

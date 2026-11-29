@@ -1,55 +1,50 @@
 ---
 import SectionDivider from './SectionDivider.astro';
-import { aboutData } from '../data/portfolio';
+import { getPortfolioContent, type Locale } from '../data/portfolio';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'en' } = Astro.props;
+const { about } = getPortfolioContent(lang);
+const aboutData = about.data;
 ---
 
 <section class="section-block" id="about" aria-labelledby="about-heading">
   <div class="container">
-    <SectionDivider number="01" label="ABOUT" />
+    <SectionDivider number="01" label={about.dividerLabel} />
 
     <h2 class="section-heading" id="about-heading" data-reveal="up">
-      The Engineer <strong>Behind the interface</strong>
+      {about.headingPrefix} <strong>{about.headingStrong}</strong>
     </h2>
 
     <div class="about-editorial">
-      <p class="about-statement" data-reveal="up" data-reveal-delay="80">
-        I&apos;m <strong>Andrés Arrias</strong>, a <strong>Computer Engineer</strong> who found in{' '}
-        <strong>frontend development</strong> the place where logic and creativity meet.
-      </p>
+      <p class="about-statement" data-reveal="up" data-reveal-delay="80" set:html={about.statementHtml} />
 
-      <aside class="about-mantra" aria-label="Personal philosophy" data-reveal="up" data-reveal-delay="120">
-        <h3 class="about-mantra__title">Keep moving.</h3>
+      <aside class="about-mantra" aria-label={about.mantraAria} data-reveal="up" data-reveal-delay="120">
+        <h3 class="about-mantra__title">{about.mantraTitle}</h3>
         <p class="about-mantra__text">
-          The world changes, needs grow, and technologies evolve. I learn and adapt right alongside
-          them.
+          {about.mantraText}
         </p>
       </aside>
 
       <div class="about-columns">
-        <p data-reveal="up" data-reveal-delay="160">
-          Although my degree gave me tools from many areas of computing, I chose{' '}
-          <strong>frontend</strong> because it lets me be creative and, above all, see what I
-          build &mdash; work that anyone can experience with no technical barriers in the way.
-        </p>
-        <p data-reveal="up" data-reveal-delay="240">
-          What sets me apart is that I don&apos;t let details slip: every pixel, every transition,
-          and every code decision is made with the intention of delivering something polished and
-          efficient. To me, a project isn&apos;t just a deliverable &mdash; it&apos;s a piece of
-          who I am.
-        </p>
+        <p data-reveal="up" data-reveal-delay="160" set:html={about.col1Html} />
+        <p data-reveal="up" data-reveal-delay="240" set:html={about.col2Html} />
       </div>
     </div>
 
-    <dl class="about-ledger" aria-label="Profile details">
+    <dl class="about-ledger" aria-label={about.ledgerAria}>
       <div class="ledger-row" data-reveal="up" data-reveal-delay="0">
         <span class="ledger-num" aria-hidden="true">01</span>
-        <dt class="ledger-label">Availability</dt>
+        <dt class="ledger-label">{about.labels.availability}</dt>
         <dd class="ledger-value">{aboutData.availability}</dd>
       </div>
 
       <div class="ledger-row" data-reveal="up" data-reveal-delay="60">
         <span class="ledger-num" aria-hidden="true">02</span>
-        <dt class="ledger-label">Also part of</dt>
+        <dt class="ledger-label">{about.labels.studio}</dt>
         <dd class="ledger-value">
           <a
             href={aboutData.studio.href}
@@ -65,13 +60,13 @@ import { aboutData } from '../data/portfolio';
 
       <div class="ledger-row" data-reveal="up" data-reveal-delay="120">
         <span class="ledger-num" aria-hidden="true">03</span>
-        <dt class="ledger-label">Education</dt>
+        <dt class="ledger-label">{about.labels.education}</dt>
         <dd class="ledger-value">{aboutData.education}</dd>
       </div>
 
       <div class="ledger-row" data-reveal="up" data-reveal-delay="180">
         <span class="ledger-num" aria-hidden="true">04</span>
-        <dt class="ledger-label">Core Stack</dt>
+        <dt class="ledger-label">{about.labels.coreStack}</dt>
         <dd class="ledger-value ledger-stack">
           {
             aboutData.coreStack.map((tech, index) => (
@@ -90,7 +85,7 @@ import { aboutData } from '../data/portfolio';
 
       <div class="ledger-row" data-reveal="up" data-reveal-delay="240">
         <span class="ledger-num" aria-hidden="true">05</span>
-        <dt class="ledger-label">Location &amp; Languages</dt>
+        <dt class="ledger-label">{about.labels.location}</dt>
         <dd class="ledger-value">
           {aboutData.basedIn}
           <span class="ledger-time-wrap" data-local-time-slot hidden>

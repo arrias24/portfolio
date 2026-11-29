@@ -1,0 +1,35 @@
+---
+interface Props {
+  width?: number | string;
+  height?: number | string;
+  strokeWidth?: number | string;
+  class?: string;
+}
+
+const { width = 48, height = 32, strokeWidth = 9.5, class: className } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={width}
+  height={height}
+  viewBox="0 0 104 68"
+  fill="none"
+  aria-hidden="true"
+  class={className}
+>
+  <path
+    d="M7 63 L30 14 L47 50 L24 50"
+    stroke="currentColor"
+    stroke-width={strokeWidth}
+    stroke-linejoin="miter"
+    stroke-linecap="butt"
+  />
+  <path
+    d="M55 63 L78 14 L95 50 L72 50"
+    stroke="currentColor"
+    stroke-width={strokeWidth}
+    stroke-linejoin="miter"
+    stroke-linecap="butt"
+  />
+</svg>
