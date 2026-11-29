@@ -40,9 +40,9 @@ export const siteConfig = {
   locationFull: 'MARACAIBO, VENEZUELA',
   availability: 'AVAILABLE FOR FREELANCE',
   socials: [
-    { label: 'INSTAGRAM', href: 'https://instagram.com' },
-    { label: 'GITHUB', href: 'https://github.com' },
-    { label: 'LINKEDIN', href: 'https://linkedin.com' },
+    { label: 'INSTAGRAM', href: 'https://www.instagram.com/andres.arrias/' },
+    { label: 'GITHUB', href: 'https://github.com/arrias24' },
+    { label: 'LINKEDIN', href: 'https://www.linkedin.com/in/andres-arrias/' },
   ],
 } as const;
 
@@ -86,7 +86,7 @@ export const projects: ProjectItem[] = [
     badges: ['WEBFLOW DEVELOPMENT', 'RESPONSIVE DESIGN', 'UI / UX IMPLEMENTATION'],
     description:
       'Currently in active development — an automotive web platform designed to present vehicle inventory with clarity, speed, and trust. Translating the Figma design system into a responsive, conversion-focused frontend with structured listing views, clean filtering flows, and refined micro-interactions tailored for modern car buyers.',
-    url: 'https://www.figma.com/design/AUd9hmi51c9sev67VyaFGM/Trustmark-Auto?t=rsUQZ2NCdH2Cqcso-0',
+    url: 'https://github.com/arrias24/Trustmark-Auto',
     slides: [
       { label: '01 / Homepage', alt: 'Trustmark Auto homepage preview' },
       { label: '02 / Inventory', alt: 'Trustmark Auto vehicle inventory preview' },

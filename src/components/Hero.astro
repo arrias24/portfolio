@@ -56,11 +56,8 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
   <div class="container hero-inner">
     <div class="hero-center">
       <div class="hero-wordmark-wrap" data-hero-wordmark>
-        <h1
-          class="hero-wordmark"
-          id="hero-title"
-          aria-label={`${siteConfig.wordmarkFirst} ${siteConfig.wordmarkLast}`}
-        >
+        <h1 class="hero-wordmark" id="hero-title">
+          <span class="sr-only">{siteConfig.name}</span>
           <span class="hero-wordmark__first" aria-hidden="true">
             {
               firstChars.map((char, idx) => (

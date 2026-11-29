@@ -23,23 +23,25 @@ import { services } from '../data/portfolio';
               data-reveal="up"
               data-reveal-delay={String(index * 90)}
             >
-              <button
-                type="button"
-                class="service-trigger"
-                id={buttonId}
-                aria-expanded="false"
-                aria-controls={panelId}
-                data-service-trigger
-              >
-                <span class="service-number">{service.number}</span>
-                <span class="service-title">{service.title}</span>
-                <span class="service-toggle-circle" aria-hidden="true">
-                  <span class="service-icon">
-                    <span class="service-icon__bar service-icon__bar--h" />
-                    <span class="service-icon__bar service-icon__bar--v" />
+              <h3 class="service-heading">
+                <button
+                  type="button"
+                  class="service-trigger"
+                  id={buttonId}
+                  aria-expanded="false"
+                  aria-controls={panelId}
+                  data-service-trigger
+                >
+                  <span class="service-number">{service.number}</span>
+                  <span class="service-title">{service.title}</span>
+                  <span class="service-toggle-circle" aria-hidden="true">
+                    <span class="service-icon">
+                      <span class="service-icon__bar service-icon__bar--h" />
+                      <span class="service-icon__bar service-icon__bar--v" />
+                    </span>
                   </span>
-                </span>
-              </button>
+                </button>
+              </h3>
 
               <div
                 class="service-panel"
@@ -138,6 +140,13 @@ import { services } from '../data/portfolio';
   .service-item:hover,
   .service-item.is-open {
     border-bottom-color: var(--border-strong);
+  }
+
+  .service-heading {
+    margin: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
   }
 
   .service-trigger {

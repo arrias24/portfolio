@@ -160,7 +160,9 @@ import { navLinks, siteConfig } from '../data/portfolio';
     btn.addEventListener('click', () => {
       const next = btn.dataset.themeSet === 'light' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
-      localStorage.setItem('theme', next);
+      try {
+        localStorage.setItem('theme', next);
+      } catch {}
       syncThemeUI(next);
     });
   });
