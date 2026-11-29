@@ -1,0 +1,93 @@
+---
+import { siteConfig } from '../data/portfolio';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  noindex?: boolean;
+}
+
+const {
+  title = siteConfig.title,
+  description = siteConfig.description,
+  ogImage = '/og-image.png',
+  noindex = false,
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? siteConfig.url);
+const ogImageURL = new URL(ogImage, Astro.site ?? siteConfig.url);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${siteConfig.url}/#person`,
+      name: siteConfig.name,
+      url: siteConfig.url,
+      email: `mailto:${siteConfig.email}`,
+      jobTitle: siteConfig.role,
+      description: siteConfig.description,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Maracaibo',
+        addressCountry: 'VE',
+      },
+      knowsAbout: [
+        'Webflow',
+        'React',
+        'Astro',
+        'Angular',
+        'TypeScript',
+        'CSS',
+        'GSAP',
+        'Frontend Development',
+        'Technical SEO',
+      ],
+      sameAs: siteConfig.socials.map((s) => s.href),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteConfig.url}/#website`,
+      url: siteConfig.url,
+      name: siteConfig.title,
+      description: siteConfig.description,
+      inLanguage: 'en',
+      publisher: { '@id': `${siteConfig.url}/#person` },
+    },
+  ],
+};
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="author" content={siteConfig.name} />
+<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)" />
+
+<link rel="canonical" href={canonicalURL} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+<!-- Open Graph -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:site_name" content={siteConfig.name} />
+<meta property="og:locale" content="en_US" />
+<meta property="og:image" content={ogImageURL} />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageURL} />
+
+<!-- Structured Data -->
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

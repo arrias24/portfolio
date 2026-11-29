@@ -1,0 +1,116 @@
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: #111111;
+  --bg-elevated: #171717;
+  --surface: #1b1b1b;
+  --surface-hover: #222222;
+  --card-front: #4a4a4a;
+  --card-mid: #7d7d7d;
+  --card-back: #cfcfcf;
+
+  /* Text */
+  --text: #ffffff;
+  --text-secondary: #c9c9c9;
+  --text-muted: #8a8a8a;
+  --text-subtle: #666666;
+
+  /* Borders & Hairlines */
+  --border: rgba(255, 255, 255, 0.16);
+  --border-strong: rgba(255, 255, 255, 0.34);
+  --divider: rgba(255, 255, 255, 0.24);
+
+  /* Buttons & Pills */
+  --btn-primary-bg: #ffffff;
+  --btn-primary-text: #111111;
+  --btn-primary-hover: #e5e5e5;
+  --btn-secondary-bg: rgba(255, 255, 255, 0.16);
+  --btn-secondary-text: #ffffff;
+  --btn-secondary-hover: rgba(255, 255, 255, 0.26);
+
+  /* Inverted Footer */
+  --footer-bg: #ffffff;
+  --footer-header-bg: rgba(255, 255, 255, 0.9);
+  --footer-surface: rgba(17, 17, 17, 0.08);
+  --footer-text: #111111;
+  --footer-muted: #525252;
+  --footer-border: rgba(17, 17, 17, 0.22);
+
+  /* Watermark */
+  --watermark: rgba(255, 255, 255, 0.06);
+
+  /* Header glass */
+  --header-bg: rgba(17, 17, 17, 0.84);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #f6f6f4;
+  --bg-elevated: #ffffff;
+  --surface: #ededeb;
+  --surface-hover: #e4e4e1;
+  --card-front: #2a2a2a;
+  --card-mid: #686868;
+  --card-back: #b8b8b8;
+
+  /* Text */
+  --text: #111111;
+  --text-secondary: #383838;
+  --text-muted: #666666;
+  --text-subtle: #8a8a8a;
+
+  /* Borders & Hairlines */
+  --border: rgba(17, 17, 17, 0.16);
+  --border-strong: rgba(17, 17, 17, 0.36);
+  --divider: rgba(17, 17, 17, 0.22);
+
+  /* Buttons & Pills */
+  --btn-primary-bg: #111111;
+  --btn-primary-text: #ffffff;
+  --btn-primary-hover: #2c2c2c;
+  --btn-secondary-bg: rgba(17, 17, 17, 0.1);
+  --btn-secondary-text: #111111;
+  --btn-secondary-hover: rgba(17, 17, 17, 0.18);
+
+  /* Inverted Footer */
+  --footer-bg: #111111;
+  --footer-header-bg: rgba(17, 17, 17, 0.9);
+  --footer-surface: rgba(255, 255, 255, 0.1);
+  --footer-text: #ffffff;
+  --footer-muted: #a3a3a3;
+  --footer-border: rgba(255, 255, 255, 0.22);
+
+  /* Watermark */
+  --watermark: rgba(17, 17, 17, 0.06);
+
+  /* Header glass */
+  --header-bg: rgba(246, 246, 244, 0.86);
+}
+
+:root {
+  /* Typography */
+  --font-display: 'Sansation', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    sans-serif;
+
+  /* Layout */
+  --container-max: 1440px;
+  --container-pad: clamp(1.25rem, 3.6vw, 4rem);
+  --header-height: 84px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 180ms;
+  --duration-base: 320ms;
+  --duration-slow: 480ms;
+}

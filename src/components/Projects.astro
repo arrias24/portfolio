@@ -1,0 +1,508 @@
+---
+import { Image } from 'astro:assets';
+import SectionDivider from './SectionDivider.astro';
+import { projects } from '../data/portfolio';
+---
+
+<section class="section-block" id="projects" aria-labelledby="projects-heading">
+  <div class="container">
+    <SectionDivider number="02" label="PROJECTS" />
+
+    <h2 class="section-heading" id="projects-heading" data-reveal="up">
+      Exclusive selection of <strong>featured projects</strong>
+    </h2>
+
+    <div class="projects-list">
+      {
+        projects.map((project, index) => {
+          const isReversed = index % 2 === 1;
+          const totalSlides = String(project.slides.length).padStart(2, '0');
+          return (
+            <article
+              class:list={['project-row', { 'project-row--reversed': isReversed }]}
+              data-project-deck
+              data-active-slide="0"
+            >
+              <div class="project-info" data-reveal="up">
+                <h3 class="project-title">{project.title}</h3>
+
+                <ul class="project-badges" aria-label="Project capabilities">
+                  {project.badges.map((badge, bIdx) => (
+                    <li class="project-badge">
+                      <span>{badge}</span>
+                      {bIdx < project.badges.length - 1 && (
+                        <span class="project-badge__sep" aria-hidden="true">
+                          &middot;
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+
+                <p class="project-description">{project.description}</p>
+
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-secondary project-cta"
+                >
+                  <span class="project-cta__dash" aria-hidden="true" />
+                  <span>Visit Project</span>
+                </a>
+              </div>
+
+              <div class="project-visual" data-reveal="scale" data-reveal-delay="140">
+                <div
+                  class="card-stack"
+                  role="region"
+                  aria-label={`${project.title} preview gallery`}
+                >
+                  {project.slides.map((slide, sIdx) => (
+                    <button
+                      type="button"
+                      class="stack-card"
+                      data-slide-card={sIdx}
+                      data-position={sIdx}
+                      aria-label={`Show slide ${sIdx + 1}: ${slide.label}`}
+                    >
+                      {slide.image ? (
+                        typeof slide.image === 'string' ? (
+                          <img src={slide.image} alt={slide.alt} loading="lazy" />
+                        ) : (
+                          <Image
+                            src={slide.image}
+                            alt={slide.alt}
+                            widths={[640, 1080]}
+                            sizes="(max-width: 960px) 90vw, 540px"
+                            format="webp"
+                            quality={85}
+                            loading="lazy"
+                          />
+                        )
+                      ) : (
+                        <span class="stack-card__placeholder">
+                          <span class="stack-card__label">{slide.label}</span>
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+
+                <div class="stack-controls">
+                  <div class="stack-dots" role="tablist" aria-label="Select project preview">
+                    {project.slides.map((slide, sIdx) => (
+                      <button
+                        type="button"
+                        role="tab"
+                        class:list={['stack-dot', { 'is-active': sIdx === 0 }]}
+                        data-slide-dot={sIdx}
+                        aria-selected={sIdx === 0 ? 'true' : 'false'}
+                        aria-label={`View ${slide.label}`}
+                      />
+                    ))}
+                  </div>
+                  <span class="stack-counter" data-slide-counter aria-live="polite">
+                    01 / {totalSlides}
+                  </span>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  const decks = document.querySelectorAll<HTMLElement>('[data-project-deck]');
+
+  decks.forEach((deck) => {
+    const cards = Array.from(deck.querySelectorAll<HTMLButtonElement>('[data-slide-card]'));
+    const dots = Array.from(deck.querySelectorAll<HTMLButtonElement>('[data-slide-dot]'));
+    const counter = deck.querySelector<HTMLElement>('[data-slide-counter]');
+    const total = cards.length;
+    if (total === 0) return;
+
+    const totalFormatted = String(total).padStart(2, '0');
+
+    function setActive(activeIndex: number) {
+      deck.dataset.activeSlide = String(activeIndex);
+
+      cards.forEach((card, idx) => {
+        const pos = (idx - activeIndex + total) % total;
+        card.dataset.position = String(pos);
+      });
+
+      dots.forEach((dot, idx) => {
+        const active = idx === activeIndex;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-selected', String(active));
+      });
+
+      if (counter) {
+        counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${totalFormatted}`;
+      }
+    }
+
+    dots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => setActive(idx));
+    });
+
+    cards.forEach((card, idx) => {
+      card.addEventListener('click', () => {
+        const current = Number(deck.dataset.activeSlide || 0);
+        if (idx === current) {
+          setActive((current + 1) % total);
+        } else {
+          setActive(idx);
+        }
+      });
+    });
+
+    // Keyboard navigation (ArrowLeft / ArrowRight) on card stack and tabs
+    deck.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest('.card-stack, .stack-dots')) return;
+
+      event.preventDefault();
+      const current = Number(deck.dataset.activeSlide || 0);
+      const next =
+        event.key === 'ArrowRight' ? (current + 1) % total : (current - 1 + total) % total;
+      setActive(next);
+    });
+
+    // Magnetic layered parallax & touch swipe gestures
+    const stack = deck.querySelector<HTMLElement>('.card-stack');
+
+    if (stack) {
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      stack.addEventListener(
+        'touchstart',
+        (event) => {
+          const touch = event.changedTouches[0];
+          if (!touch) return;
+          touchStartX = touch.clientX;
+          touchStartY = touch.clientY;
+        },
+        { passive: true }
+      );
+
+      stack.addEventListener(
+        'touchend',
+        (event) => {
+          const touch = event.changedTouches[0];
+          if (!touch) return;
+          const dx = touch.clientX - touchStartX;
+          const dy = touch.clientY - touchStartY;
+
+          if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            const current = Number(deck.dataset.activeSlide || 0);
+            const next = dx < 0 ? (current + 1) % total : (current - 1 + total) % total;
+            setActive(next);
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
+
+    if (stack && hasFinePointer && !prefersReducedMotion) {
+      let targetX = 0;
+      let targetY = 0;
+      let currentX = 0;
+      let currentY = 0;
+      let rafId = 0;
+
+      const animateMagnet = () => {
+        currentX += (targetX - currentX) * 0.12;
+        currentY += (targetY - currentY) * 0.12;
+
+        stack.style.setProperty('--mx', currentX.toFixed(4));
+        stack.style.setProperty('--my', currentY.toFixed(4));
+
+        if (Math.abs(targetX - currentX) > 0.001 || Math.abs(targetY - currentY) > 0.001) {
+          rafId = window.requestAnimationFrame(animateMagnet);
+        } else {
+          currentX = targetX;
+          currentY = targetY;
+          stack.style.setProperty('--mx', currentX.toFixed(4));
+          stack.style.setProperty('--my', currentY.toFixed(4));
+          rafId = 0;
+        }
+      };
+
+      const startLoop = () => {
+        if (!rafId) {
+          rafId = window.requestAnimationFrame(animateMagnet);
+        }
+      };
+
+      stack.addEventListener('pointermove', (event) => {
+        const rect = stack.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+        targetX = Math.max(-1, Math.min(1, nx));
+        targetY = Math.max(-1, Math.min(1, ny));
+        stack.classList.add('is-magnetic');
+        startLoop();
+      });
+
+      stack.addEventListener('pointerleave', () => {
+        targetX = 0;
+        targetY = 0;
+        stack.classList.remove('is-magnetic');
+        startLoop();
+      });
+    }
+  });
+</script>
+
+<style>
+  .projects-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: clamp(2.5rem, 5vw, 5.5rem);
+    padding-block: clamp(3rem, 6vw, 5.5rem);
+  }
+
+  .project-row:first-child {
+    padding-top: 0;
+  }
+
+  .project-row + .project-row {
+    border-top: 1px solid var(--border);
+  }
+
+  .project-row--reversed .project-info {
+    order: 2;
+  }
+
+  .project-row--reversed .project-visual {
+    order: 1;
+  }
+
+  .project-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .project-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+    margin-top: 1.15rem;
+  }
+
+  .project-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .project-badge__sep {
+    color: var(--text-subtle);
+  }
+
+  .project-description {
+    margin-top: 1.65rem;
+    font-size: clamp(0.96rem, 1.12vw, 1.08rem);
+    line-height: 1.72;
+    color: var(--text-secondary);
+    max-width: 52ch;
+  }
+
+  .project-cta {
+    margin-top: 2rem;
+  }
+
+  .project-cta__dash {
+    display: inline-block;
+    width: 18px;
+    height: 1.5px;
+    background-color: currentColor;
+    transition: width var(--duration-fast) var(--ease-out);
+  }
+
+  .project-cta:hover .project-cta__dash {
+    width: 24px;
+  }
+
+  /* Interactive 3-Card Stacked Visual */
+  .project-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.25rem;
+  }
+
+  .card-stack {
+    --mx: 0;
+    --my: 0;
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    aspect-ratio: 1.12 / 1;
+    perspective: 1000px;
+  }
+
+  .stack-card {
+    position: absolute;
+    inset: 0;
+    width: 86%;
+    height: 88%;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: none;
+    will-change: transform, translate;
+    transition:
+      transform var(--duration-slow) var(--ease-out),
+      background-color var(--duration-slow) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out),
+      opacity var(--duration-slow) var(--ease-out);
+  }
+
+  .stack-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Front (pos 0), Back-left (pos 1), Back-right (pos 2) */
+  .stack-card[data-position='0'] {
+    z-index: 3;
+    transform: translate(7%, 5%) rotateY(calc(var(--mx) * 3.5deg)) rotateX(calc(var(--my) * -3.5deg));
+    translate: calc(var(--mx) * 16px) calc(var(--my) * 14px);
+    background-color: var(--card-front);
+  }
+
+  .stack-card[data-position='1'] {
+    z-index: 2;
+    transform: translate(0%, 0%);
+    translate: calc(var(--mx) * -9px) calc(var(--my) * -8px);
+    rotate: calc(var(--mx) * -1.4deg);
+    background-color: var(--card-back);
+  }
+
+  .stack-card[data-position='2'] {
+    z-index: 1;
+    transform: translate(14%, 10%);
+    translate: calc(var(--mx) * 8px) calc(var(--my) * 7px);
+    rotate: calc(var(--mx) * 1.4deg);
+    background-color: var(--card-mid);
+  }
+
+  .card-stack.is-magnetic .stack-card[data-position='0'] {
+    box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.55);
+  }
+
+  :global([data-theme='light']) .stack-card {
+    box-shadow:
+      0 18px 42px -22px rgba(17, 17, 17, 0.22),
+      0 2px 10px -2px rgba(17, 17, 17, 0.08);
+  }
+
+  :global([data-theme='light']) .card-stack.is-magnetic .stack-card[data-position='0'] {
+    box-shadow:
+      0 26px 52px -20px rgba(17, 17, 17, 0.28),
+      0 4px 14px -2px rgba(17, 17, 17, 0.1);
+  }
+
+  .stack-card__placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: 1.5rem;
+  }
+
+  .stack-card__label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .stack-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+  }
+
+  .stack-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+  }
+
+  .stack-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background-color: var(--text-subtle);
+    transition:
+      width 360ms var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .stack-dot:hover {
+    background-color: var(--text-secondary);
+  }
+
+  .stack-dot.is-active {
+    width: 26px;
+    background-color: var(--text);
+  }
+
+  .stack-counter {
+    font-family: var(--font-display);
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    min-width: 4.5ch;
+  }
+
+  @media (max-width: 960px) {
+    .project-row {
+      grid-template-columns: 1fr;
+    }
+
+    .project-row--reversed .project-info,
+    .project-row--reversed .project-visual {
+      order: initial;
+    }
+
+    .card-stack {
+      max-width: 520px;
+    }
+  }
+</style>

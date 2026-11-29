@@ -1,0 +1,605 @@
+---
+import { siteConfig } from '../data/portfolio';
+
+const firstChars = Array.from(siteConfig.wordmarkFirst);
+const lastChars = Array.from(siteConfig.wordmarkLast);
+---
+
+<section class="hero" id="home" aria-labelledby="hero-title" data-hero>
+  <div class="hero-pattern" aria-hidden="true">
+    <svg class="hero-pattern__defs" width="0" height="0" focusable="false">
+      <defs>
+        <g id="hero-aa-mark" fill="none" stroke="currentColor" stroke-linejoin="miter" stroke-linecap="butt">
+          <path d="M7 63 L30 14 L47 50 L24 50" />
+          <path d="M55 63 L78 14 L95 50 L72 50" />
+        </g>
+        <filter id="hero-lens-distort" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.016 0.022"
+            numOctaves="2"
+            seed="4"
+            result="noise"
+          />
+          <feDisplacementMap
+            id="hero-lens-displace"
+            in="SourceGraphic"
+            in2="noise"
+            scale="6"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+    </svg>
+
+    <svg class="hero-mark hero-mark--tl" data-hero-mark data-depth="26" viewBox="0 0 104 68" stroke-width="6.5">
+      <use href="#hero-aa-mark" />
+    </svg>
+    <svg class="hero-mark hero-mark--tr" data-hero-mark data-depth="-20" viewBox="0 0 104 68" stroke-width="5">
+      <use href="#hero-aa-mark" />
+    </svg>
+    <svg class="hero-mark hero-mark--ct" data-hero-mark data-depth="15" viewBox="0 0 104 68" stroke-width="4.5">
+      <use href="#hero-aa-mark" />
+    </svg>
+    <svg class="hero-mark hero-mark--ml" data-hero-mark data-depth="-24" viewBox="0 0 104 68" stroke-width="5.5">
+      <use href="#hero-aa-mark" />
+    </svg>
+    <svg class="hero-mark hero-mark--mr" data-hero-mark data-depth="30" viewBox="0 0 104 68" stroke-width="6">
+      <use href="#hero-aa-mark" />
+    </svg>
+    <svg class="hero-mark hero-mark--bl" data-hero-mark data-depth="-18" viewBox="0 0 104 68" stroke-width="5.5">
+      <use href="#hero-aa-mark" />
+    </svg>
+  </div>
+
+  <div class="container hero-inner">
+    <div class="hero-center">
+      <div class="hero-wordmark-wrap" data-hero-wordmark>
+        <h1
+          class="hero-wordmark"
+          id="hero-title"
+          aria-label={`${siteConfig.wordmarkFirst} ${siteConfig.wordmarkLast}`}
+        >
+          <span class="hero-wordmark__first" aria-hidden="true">
+            {
+              firstChars.map((char, idx) => (
+                <span class="wordmark-char" style={`--char-i: ${idx}`}>
+                  {char}
+                </span>
+              ))
+            }
+          </span>
+          <span class="hero-wordmark__last" aria-hidden="true">
+            {
+              lastChars.map((char, idx) => (
+                <span class="wordmark-char" style={`--char-i: ${firstChars.length + idx}`}>
+                  {char}
+                </span>
+              ))
+            }
+          </span>
+        </h1>
+
+        <div class="hero-wordmark-lens" data-hero-lens aria-hidden="true">
+          <div class="hero-wordmark hero-wordmark--magnified">
+            <span class="hero-wordmark__first">{siteConfig.wordmarkFirst}</span>
+            <span class="hero-wordmark__last">{siteConfig.wordmarkLast}</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="hero-subtitle">
+        <strong>Computer Engineer</strong> &amp; <strong>Frontend Developer</strong> crafting fast,
+        detail&#8209;driven <strong>Webflow &amp; React</strong> experiences.
+      </p>
+
+      <div class="hero-ctas">
+        <a href="#contact" class="btn btn-primary">
+          <span>Let&apos;s Talk</span>
+          <span class="btn-arrow btn-arrow--ne" aria-hidden="true">↗</span>
+        </a>
+        <a href="#projects" class="btn btn-ghost">
+          <span>View Projects</span>
+          <span class="btn-arrow btn-arrow--down" aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-meta">
+      <span class="hero-meta__left">{siteConfig.availability}</span>
+
+      <a href="#about" class="hero-scroll-cue" aria-label="Scroll to About section">
+        <span>Scroll</span>
+        <span class="hero-scroll-cue__track" aria-hidden="true">
+          <span class="hero-scroll-cue__bar" />
+        </span>
+      </a>
+
+      <span class="hero-meta__right">
+        <span>{siteConfig.locationShort}</span>
+        <span class="hero-time-wrap" data-local-time-slot hidden>
+          <span aria-hidden="true"> &middot; </span>
+          <span class="hero-time" data-local-time-value></span>
+        </span>
+      </span>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initFloatingMarks } from '../scripts/floatingMarks';
+  import { initWordmarkLens } from '../scripts/wordmarkLens';
+  import { initLocalTime } from '../scripts/localTime';
+
+  // Sequenced Home intro: 1) Letter-by-letter name -> 2) Floating AA marks fly in -> 3) Texts, CTAs & Header
+  const docEl = document.documentElement;
+  if (docEl.classList.contains('has-intro')) {
+    if (window.scrollY > 40) {
+      docEl.classList.add('intro-letters', 'intro-marks', 'intro-ui', 'intro-done');
+    } else {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          docEl.classList.add('intro-letters');
+        });
+      });
+
+      window.setTimeout(() => {
+        docEl.classList.add('intro-marks');
+      }, 1150);
+
+      window.setTimeout(() => {
+        docEl.classList.add('intro-ui');
+      }, 1750);
+
+      window.setTimeout(() => {
+        docEl.classList.add('intro-done');
+      }, 2450);
+    }
+  }
+
+  initFloatingMarks(document.querySelector<HTMLElement>('[data-hero]'), '[data-hero-mark]');
+  initWordmarkLens(
+    document.querySelector<HTMLElement>('[data-hero-wordmark]'),
+    document.querySelector<HTMLElement>('[data-hero-lens]'),
+    document.getElementById('hero-lens-displace')
+  );
+  initLocalTime();
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    min-height: calc(100svh - var(--header-height));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    scroll-margin-top: var(--header-height);
+  }
+
+  .hero-pattern {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  .hero-pattern__defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  .hero-mark {
+    --px: 0px;
+    --py: 0px;
+    --base-rot: 0deg;
+    --mark-opacity: 0.7;
+    --enter-x: 0vw;
+    --enter-y: 0vh;
+    --enter-delay: 0ms;
+    position: absolute;
+    height: auto;
+    color: var(--watermark);
+    opacity: var(--mark-opacity);
+    overflow: visible;
+    transform: translate3d(var(--px), var(--py), 0) rotate(var(--base-rot));
+    will-change: transform, translate, rotate;
+  }
+
+  :global(html.has-intro:not(.intro-done)) .hero-mark {
+    transition:
+      transform 950ms var(--ease-out) var(--enter-delay),
+      opacity 800ms var(--ease-out) var(--enter-delay);
+  }
+
+  :global(html.has-intro:not(.intro-marks)) .hero-mark {
+    opacity: 0;
+    transform: translate3d(var(--enter-x), var(--enter-y), 0) rotate(var(--base-rot));
+  }
+
+  .hero-mark--tl {
+    --base-rot: -10deg;
+    --mark-opacity: 0.85;
+    --enter-x: -24vw;
+    --enter-y: -22vh;
+    --enter-delay: 0ms;
+    top: 7%;
+    left: 4%;
+    width: clamp(130px, 16vw, 235px);
+    animation: hero-float-a 8.5s ease-in-out infinite;
+    animation-delay: -1.2s;
+  }
+
+  .hero-mark--tr {
+    --base-rot: 12deg;
+    --mark-opacity: 0.65;
+    --enter-x: 24vw;
+    --enter-y: -22vh;
+    --enter-delay: 70ms;
+    top: 11%;
+    right: 5%;
+    width: clamp(110px, 13.5vw, 195px);
+    animation: hero-float-b 9.5s ease-in-out infinite;
+    animation-delay: -3.4s;
+  }
+
+  .hero-mark--ct {
+    --base-rot: 6deg;
+    --mark-opacity: 0.45;
+    --enter-x: 0vw;
+    --enter-y: -24vh;
+    --enter-delay: 140ms;
+    top: 8%;
+    left: 55%;
+    width: clamp(80px, 9vw, 130px);
+    animation: hero-float-c 7.5s ease-in-out infinite;
+    animation-delay: -2.1s;
+  }
+
+  .hero-mark--ml {
+    --base-rot: 9deg;
+    --mark-opacity: 0.55;
+    --enter-x: -26vw;
+    --enter-y: 0vh;
+    --enter-delay: 110ms;
+    top: 50%;
+    left: 5%;
+    width: clamp(92px, 11vw, 155px);
+    animation: hero-float-b 10.5s ease-in-out infinite reverse;
+    animation-delay: -5.2s;
+  }
+
+  .hero-mark--mr {
+    --base-rot: -11deg;
+    --mark-opacity: 0.8;
+    --enter-x: 26vw;
+    --enter-y: 12vh;
+    --enter-delay: 40ms;
+    bottom: 14%;
+    right: 6%;
+    width: clamp(140px, 17.5vw, 255px);
+    animation: hero-float-a 11s ease-in-out infinite reverse;
+    animation-delay: -4s;
+  }
+
+  .hero-mark--bl {
+    --base-rot: -6deg;
+    --mark-opacity: 0.55;
+    --enter-x: -14vw;
+    --enter-y: 26vh;
+    --enter-delay: 170ms;
+    bottom: 12%;
+    left: 20%;
+    width: clamp(98px, 12vw, 170px);
+    animation: hero-float-c 9s ease-in-out infinite;
+    animation-delay: -6.5s;
+  }
+
+  @keyframes hero-float-a {
+    0%,
+    100% {
+      translate: 0 0;
+      rotate: 0deg;
+    }
+    33% {
+      translate: 10px -18px;
+      rotate: 2.5deg;
+    }
+    66% {
+      translate: -8px 12px;
+      rotate: -2deg;
+    }
+  }
+
+  @keyframes hero-float-b {
+    0%,
+    100% {
+      translate: 0 0;
+      rotate: 0deg;
+    }
+    35% {
+      translate: -12px -16px;
+      rotate: -3deg;
+    }
+    70% {
+      translate: 10px 14px;
+      rotate: 2deg;
+    }
+  }
+
+  @keyframes hero-float-c {
+    0%,
+    100% {
+      translate: 0 0;
+      rotate: 0deg;
+    }
+    50% {
+      translate: 8px -20px;
+      rotate: 3.5deg;
+    }
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: clamp(4rem, 12vh, 9rem);
+    padding-bottom: clamp(1.5rem, 3.5vh, 2.5rem);
+    gap: clamp(3rem, 8vh, 6rem);
+  }
+
+  .hero-center {
+    margin-block: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .hero-wordmark-wrap {
+    --wrap-pad-x: clamp(1rem, 3.6vw, 3.2rem);
+    position: relative;
+    display: inline-block;
+    padding-inline: var(--wrap-pad-x);
+  }
+
+  @media (pointer: fine) {
+    .hero-wordmark-wrap.is-lens-active {
+      cursor: none;
+    }
+  }
+
+  .hero-wordmark {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-display);
+    font-size: clamp(3.4rem, 9.4vw, 8rem);
+    font-weight: 700;
+    line-height: 0.94;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .hero-wordmark-lens {
+    --lens-pad: 180px;
+    --lx: 50%;
+    --ly: 50%;
+    --lr: 0px;
+    position: absolute;
+    inset: calc(var(--lens-pad) * -1);
+    padding: var(--lens-pad) calc(var(--lens-pad) + var(--wrap-pad-x));
+    background-color: var(--text);
+    clip-path: circle(var(--lr) at var(--lx) var(--ly));
+    pointer-events: none;
+    user-select: none;
+    will-change: clip-path;
+  }
+
+  .hero-wordmark--magnified {
+    color: var(--bg);
+    transform-origin: calc(var(--lx) - var(--lens-pad) - var(--wrap-pad-x))
+      calc(var(--ly) - var(--lens-pad));
+    transform: scale(1.24);
+    filter: url(#hero-lens-distort);
+    will-change: transform;
+  }
+
+  @media (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .hero-wordmark-lens {
+      display: none;
+    }
+  }
+
+  .hero-wordmark__first {
+    display: inline-flex;
+    align-self: flex-start;
+    transform: translateX(-0.35em);
+  }
+
+  .hero-wordmark__last {
+    display: inline-flex;
+    align-self: flex-end;
+    transform: translateX(0.35em);
+  }
+
+  .wordmark-char {
+    display: inline-block;
+  }
+
+  :global(html.has-intro) .wordmark-char {
+    opacity: 0;
+    transform: translate3d(0, 0.45em, 0) scale(0.94);
+    filter: blur(4px);
+    transition:
+      opacity 580ms var(--ease-out) calc(120ms + var(--char-i, 0) * 68ms),
+      transform 680ms var(--ease-out) calc(120ms + var(--char-i, 0) * 68ms),
+      filter 620ms var(--ease-out) calc(120ms + var(--char-i, 0) * 68ms);
+  }
+
+  :global(html.has-intro.intro-letters) .wordmark-char {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+
+  :global(html.has-intro:not(.intro-ui)) .hero-wordmark-wrap {
+    pointer-events: none;
+  }
+
+  .hero-subtitle,
+  .hero-ctas,
+  .hero-meta {
+    transition:
+      opacity 740ms var(--ease-out),
+      transform 800ms var(--ease-out);
+  }
+
+  .hero-ctas {
+    transition-delay: 110ms;
+  }
+
+  .hero-meta {
+    transition-delay: 200ms;
+  }
+
+  :global(html.has-intro:not(.intro-ui)) .hero-subtitle,
+  :global(html.has-intro:not(.intro-ui)) .hero-ctas,
+  :global(html.has-intro:not(.intro-ui)) .hero-meta {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+    pointer-events: none;
+  }
+
+  .hero-subtitle {
+    margin-top: clamp(2rem, 4.5vh, 3.5rem);
+    max-width: 46ch;
+    font-size: clamp(0.95rem, 1.3vw, 1.12rem);
+    line-height: 1.6;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .hero-subtitle strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .hero-ctas {
+    margin-top: clamp(2rem, 4vh, 3rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .hero-meta {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .hero-meta__left {
+    justify-self: start;
+  }
+
+  .hero-meta__right {
+    justify-self: end;
+    text-align: right;
+  }
+
+  .hero-time {
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero-scroll-cue {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .hero-scroll-cue:hover {
+    color: var(--text);
+  }
+
+  .hero-scroll-cue__track {
+    position: relative;
+    width: 1px;
+    height: 24px;
+    background-color: var(--border);
+    overflow: hidden;
+  }
+
+  .hero-scroll-cue__bar {
+    position: absolute;
+    inset-inline: 0;
+    top: -100%;
+    height: 100%;
+    background-color: var(--text);
+    animation: hero-scroll-drop 2.2s var(--ease-out) infinite;
+  }
+
+  @keyframes hero-scroll-drop {
+    0% {
+      top: -100%;
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      top: 100%;
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hero-mark--ct,
+    .hero-mark--ml {
+      display: none;
+    }
+
+    .hero-wordmark__first,
+    .hero-wordmark__last {
+      align-self: center;
+      transform: none;
+    }
+
+    .hero-meta {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .hero-meta__left,
+    .hero-meta__right {
+      justify-self: center;
+      text-align: center;
+    }
+
+    .hero-scroll-cue {
+      display: none;
+    }
+  }
+</style>

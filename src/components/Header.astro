@@ -1,0 +1,695 @@
+---
+import { navLinks, siteConfig } from '../data/portfolio';
+---
+
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a href="#home" class="brand-logo" aria-label={`${siteConfig.name} — Home`}>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="48"
+        height="32"
+        viewBox="0 0 104 68"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M7 63 L30 14 L47 50 L24 50"
+          stroke="currentColor"
+          stroke-width="9.5"
+          stroke-linejoin="miter"
+          stroke-linecap="butt"
+        />
+        <path
+          d="M55 63 L78 14 L95 50 L72 50"
+          stroke="currentColor"
+          stroke-width="9.5"
+          stroke-linejoin="miter"
+          stroke-linecap="butt"
+        />
+      </svg>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <ul class="nav-list" data-nav-list>
+        {
+          navLinks.map((item, idx) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={['nav-link', { 'is-active': idx === 0 }]}
+                data-nav-link={item.id}
+              >
+                <span>{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+        <li class="nav-indicator-track" aria-hidden="true">
+          <span class="nav-indicator" data-nav-indicator></span>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <div class="theme-switcher" role="group" aria-label="Color theme">
+        <button
+          type="button"
+          class="theme-btn"
+          data-theme-set="light"
+          aria-label="Switch to light mode"
+          aria-pressed="false"
+          title="Light mode"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 7.5 A4.5 4.5 0 1 1 8.1 14.2"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="butt"
+            />
+            <path
+              d="M12 2V4.6 M12 19.4V22 M2 12H4.6 M19.4 12H22 M4.93 4.93L6.77 6.77 M17.23 17.23L19.07 19.07 M19.07 4.93L17.23 6.77 M6.77 17.23L4.93 19.07"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="butt"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="theme-btn"
+          data-theme-set="dark"
+          aria-label="Switch to dark mode"
+          aria-pressed="true"
+          title="Dark mode"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M14.2 3.8 A8.5 8.5 0 1 0 20.0 14.9 A6.74 6.74 0 0 1 12.71 6.80"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linejoin="miter"
+              stroke-linecap="butt"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <span class="menu-toggle__line"></span>
+        <span class="menu-toggle__line"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true" inert>
+    <nav aria-label="Mobile navigation">
+      <ul class="mobile-nav-list">
+        {
+          navLinks.map((item) => (
+            <li>
+              <a href={item.href} class="mobile-nav-link" data-mobile-link>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const root = document.documentElement;
+  const themeButtons = document.querySelectorAll<HTMLButtonElement>('[data-theme-set]');
+
+  function syncThemeUI(theme: string) {
+    themeButtons.forEach((btn) => {
+      const isMatch = btn.dataset.themeSet === theme;
+      btn.setAttribute('aria-pressed', String(isMatch));
+      btn.classList.toggle('is-active', isMatch);
+    });
+  }
+
+  const initialTheme = root.getAttribute('data-theme') || 'dark';
+  syncThemeUI(initialTheme);
+
+  themeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.themeSet === 'light' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      syncThemeUI(next);
+    });
+  });
+
+  // Mobile drawer toggle (smooth transition, Escape, click-outside & resize close)
+  const menuToggle = document.getElementById('menu-toggle') as HTMLButtonElement | null;
+  const mobileDrawer = document.getElementById('mobile-drawer');
+  const mobileLinks = document.querySelectorAll('[data-mobile-link]');
+  const siteHeaderEl = document.getElementById('site-header');
+
+  function setMenuOpen(open: boolean, returnFocus = false) {
+    if (!menuToggle || !mobileDrawer) return;
+    menuToggle.setAttribute('aria-expanded', String(open));
+    menuToggle.classList.toggle('is-open', open);
+    mobileDrawer.classList.toggle('is-open', open);
+    mobileDrawer.setAttribute('aria-hidden', String(!open));
+    if (open) {
+      mobileDrawer.removeAttribute('inert');
+    } else {
+      mobileDrawer.setAttribute('inert', '');
+      if (returnFocus) menuToggle.focus();
+    }
+  }
+
+  menuToggle?.addEventListener('click', () => {
+    const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+    setMenuOpen(!isOpen);
+  });
+
+  mobileLinks.forEach((link) => {
+    link.addEventListener('click', () => setMenuOpen(false));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menuToggle?.getAttribute('aria-expanded') === 'true') {
+      setMenuOpen(false, true);
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (menuToggle?.getAttribute('aria-expanded') !== 'true') return;
+    const target = event.target as Node | null;
+    if (target && siteHeaderEl && !siteHeaderEl.contains(target)) {
+      setMenuOpen(false);
+    }
+  });
+
+  window.addEventListener(
+    'resize',
+    () => {
+      if (window.innerWidth >= 820 && menuToggle?.getAttribute('aria-expanded') === 'true') {
+        setMenuOpen(false);
+      }
+    },
+    { passive: true }
+  );
+
+  // Gliding nav indicator, smooth section scroll, and scroll-spy
+  const navList = document.querySelector<HTMLElement>('[data-nav-list]');
+  const navIndicator = document.querySelector<HTMLElement>('[data-nav-indicator]');
+  const navItems = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
+  const siteHeader = document.getElementById('site-header');
+  const siteFooter = document.querySelector<HTMLElement>('.site-footer');
+
+  const sectionIds = navItems
+    .map((el) => el.dataset.navLink)
+    .filter((id): id is string => Boolean(id));
+
+  const sections = sectionIds
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => Boolean(el));
+
+  let activeSectionId = sectionIds[0] || 'home';
+  let lockedSectionId: string | null = null;
+  let lockTimer: number | undefined;
+  let moveTimer: number | undefined;
+  let indicatorReady = false;
+  let lastIndicatorX: number | null = null;
+
+  function moveIndicatorTo(targetEl: HTMLElement | undefined, animate = true) {
+    if (!navList || !navIndicator || !targetEl) return;
+
+    const listRect = navList.getBoundingClientRect();
+    if (listRect.width === 0) return;
+
+    const linkRect = targetEl.getBoundingClientRect();
+    const centerX = linkRect.left - listRect.left + linkRect.width / 2;
+
+    if (!animate || !indicatorReady) {
+      navIndicator.classList.add('is-instant');
+      navIndicator.style.setProperty('--indicator-x', `${centerX}px`);
+      navIndicator.classList.add('is-visible');
+      lastIndicatorX = centerX;
+      // Force layout flush so subsequent moves animate cleanly
+      void navIndicator.offsetWidth;
+      navIndicator.classList.remove('is-instant');
+      indicatorReady = true;
+      return;
+    }
+
+    if (lastIndicatorX !== null && Math.abs(centerX - lastIndicatorX) < 1) {
+      return;
+    }
+
+    lastIndicatorX = centerX;
+    navIndicator.classList.add('is-moving');
+    navIndicator.style.setProperty('--indicator-x', `${centerX}px`);
+    navIndicator.classList.add('is-visible');
+
+    window.clearTimeout(moveTimer);
+    moveTimer = window.setTimeout(() => {
+      navIndicator.classList.remove('is-moving');
+    }, 240);
+  }
+
+  function setActiveNav(id: string, animate = true) {
+    activeSectionId = id;
+    let activeLink: HTMLAnchorElement | undefined;
+
+    navItems.forEach((el) => {
+      const isMatch = el.dataset.navLink === id;
+      el.classList.toggle('is-active', isMatch);
+      if (isMatch) {
+        el.setAttribute('aria-current', 'page');
+        activeLink = el;
+      } else {
+        el.removeAttribute('aria-current');
+      }
+    });
+
+    navIndicator?.classList.remove('is-preview');
+    moveIndicatorTo(activeLink, animate);
+  }
+
+  function scrollToSection(id: string) {
+    const headerHeight = siteHeader?.offsetHeight || 84;
+
+    if (id === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    const section = document.getElementById(id);
+    if (!section) return;
+
+    // Align the section's divider (or content container) cleanly below the sticky header
+    const anchor = section.querySelector<HTMLElement>('.section-divider') || section;
+    const anchorTop = anchor.getBoundingClientRect().top + window.scrollY;
+    const targetY = Math.max(0, anchorTop - headerHeight - 24);
+
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  }
+
+  function lockSectionDuringScroll(id: string) {
+    lockedSectionId = id;
+    window.clearTimeout(lockTimer);
+    lockTimer = window.setTimeout(() => {
+      lockedSectionId = null;
+      syncActiveSectionFromScroll();
+    }, 850);
+  }
+
+  // Intercept internal hash links for smooth, accurately positioned scrolling
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((anchor) => {
+    const href = anchor.getAttribute('href');
+    if (!href || href.length <= 1) return;
+    const targetId = href.slice(1);
+    if (!sectionIds.includes(targetId)) return;
+
+    anchor.addEventListener('click', (event) => {
+      event.preventDefault();
+      setActiveNav(targetId, true);
+      lockSectionDuringScroll(targetId);
+      scrollToSection(targetId);
+      if (window.location.hash !== href) {
+        history.pushState(null, '', href);
+      }
+    });
+  });
+
+  // Hover preview on desktop nav links
+  navItems.forEach((link) => {
+    link.addEventListener('mouseenter', () => {
+      if (link.dataset.navLink !== activeSectionId) {
+        navIndicator?.classList.add('is-preview');
+      } else {
+        navIndicator?.classList.remove('is-preview');
+      }
+      moveIndicatorTo(link, true);
+    });
+
+    link.addEventListener('focus', () => {
+      navIndicator?.classList.remove('is-preview');
+      moveIndicatorTo(link, true);
+    });
+  });
+
+  navList?.addEventListener('mouseleave', () => {
+    navIndicator?.classList.remove('is-preview');
+    const activeLink = navItems.find((el) => el.dataset.navLink === activeSectionId);
+    moveIndicatorTo(activeLink, true);
+  });
+
+  function syncActiveSectionFromScroll() {
+    if (lockedSectionId) return;
+
+    const headerHeight = siteHeader?.offsetHeight || 84;
+    if (window.scrollY < 40) {
+      if (activeSectionId !== 'home') setActiveNav('home', true);
+      return;
+    }
+
+    const probeY = headerHeight + window.innerHeight * 0.28;
+    let currentId = activeSectionId;
+    let bestTop = -Infinity;
+
+    sections.forEach((sec) => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top <= probeY && rect.top > bestTop) {
+        bestTop = rect.top;
+        currentId = sec.id;
+      }
+    });
+
+    if (currentId !== activeSectionId) {
+      setActiveNav(currentId, true);
+    }
+  }
+
+  function updateHeaderTheme() {
+    if (!siteHeader || !siteFooter) return;
+    const headerHeight = siteHeader.offsetHeight || 84;
+    const footerTop = siteFooter.getBoundingClientRect().top;
+    siteHeader.classList.toggle('is-inverted', footerTop <= headerHeight * 0.5);
+  }
+
+  let ticking = false;
+  const onScrollOrResize = () => {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        updateHeaderTheme();
+        syncActiveSectionFromScroll();
+        ticking = false;
+      });
+    }
+  };
+
+  window.addEventListener('scroll', onScrollOrResize, { passive: true });
+  window.addEventListener(
+    'resize',
+    () => {
+      onScrollOrResize();
+      const activeLink = navItems.find((el) => el.dataset.navLink === activeSectionId);
+      moveIndicatorTo(activeLink, false);
+    },
+    { passive: true }
+  );
+
+  // Release scroll lock early if browser supports scrollend
+  window.addEventListener('scrollend', () => {
+    if (lockedSectionId) {
+      lockedSectionId = null;
+      window.clearTimeout(lockTimer);
+    }
+  });
+
+  // Initial sync & font-ready re-alignment
+  updateHeaderTheme();
+  syncActiveSectionFromScroll();
+  const initialActive = navItems.find((el) => el.dataset.navLink === activeSectionId);
+  moveIndicatorTo(initialActive, false);
+
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(() => {
+      const currentActive = navItems.find((el) => el.dataset.navLink === activeSectionId);
+      moveIndicatorTo(currentActive, false);
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-height);
+    background-color: var(--header-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-out),
+      opacity 720ms var(--ease-out),
+      transform 720ms var(--ease-out);
+  }
+
+  :global(html.has-intro:not(.intro-ui)) .site-header {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0);
+    pointer-events: none;
+  }
+
+  .site-header.is-inverted {
+    --bg: var(--footer-bg);
+    --surface: var(--footer-surface);
+    --text: var(--footer-text);
+    --text-muted: var(--footer-muted);
+    --text-subtle: var(--footer-muted);
+    --border: var(--footer-border);
+    background-color: var(--footer-header-bg);
+  }
+
+  .header-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .brand-logo {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text);
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .brand-logo:hover {
+    opacity: 0.78;
+  }
+
+  .primary-nav {
+    display: none;
+  }
+
+  .nav-list {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+  }
+
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.72rem 0.25rem 0.2rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition:
+      color var(--duration-base) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  .nav-link:hover {
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+
+  .nav-link.is-active {
+    color: var(--text);
+  }
+
+  .nav-link:focus-visible {
+    outline: none;
+    color: var(--text);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--text) 35%, transparent);
+  }
+
+  .nav-indicator-track {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .nav-indicator {
+    position: absolute;
+    top: 2px;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: var(--text);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 16%, transparent);
+    opacity: 0;
+    transform: translate3d(var(--indicator-x, 0px), 0, 0) translateX(-50%) scale(0.4);
+    transform-origin: center;
+    will-change: transform, width, opacity;
+    transition:
+      transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms var(--ease-out),
+      background-color var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .nav-indicator.is-visible {
+    opacity: 1;
+    transform: translate3d(var(--indicator-x, 0px), 0, 0) translateX(-50%) scale(1);
+  }
+
+  .nav-indicator.is-moving {
+    width: 16px;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--text) 10%, transparent);
+  }
+
+  .nav-indicator.is-preview {
+    opacity: 0.65;
+    transform: translate3d(var(--indicator-x, 0px), 0, 0) translateX(-50%) scale(0.85);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--text) 10%, transparent);
+  }
+
+  .nav-indicator.is-instant {
+    transition: none;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .theme-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .theme-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: var(--text-subtle);
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .theme-btn:hover {
+    color: var(--text);
+    background-color: var(--surface);
+  }
+
+  .theme-btn.is-active {
+    color: var(--text);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+    color: var(--text);
+  }
+
+  .menu-toggle__line {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background-color: currentColor;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .menu-toggle.is-open .menu-toggle__line:first-child {
+    transform: translateY(4px) rotate(45deg);
+  }
+
+  .menu-toggle.is-open .menu-toggle__line:last-child {
+    transform: translateY(-4px) rotate(-45deg);
+  }
+
+  .mobile-drawer {
+    position: absolute;
+    inset-inline: 0;
+    top: var(--header-height);
+    background-color: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem var(--container-pad) 2rem;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(0, -10px, 0);
+    transition:
+      opacity 260ms var(--ease-out),
+      transform 320ms var(--ease-out),
+      visibility 260ms var(--ease-out);
+  }
+
+  .mobile-drawer.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .mobile-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .mobile-nav-link {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text);
+    padding-block: 0.25rem;
+  }
+
+  @media (min-width: 820px) {
+    .primary-nav {
+      display: block;
+    }
+
+    .menu-toggle,
+    .mobile-drawer {
+      display: none;
+    }
+  }
+</style>

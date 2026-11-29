@@ -1,0 +1,338 @@
+---
+import SectionDivider from './SectionDivider.astro';
+import { aboutData } from '../data/portfolio';
+---
+
+<section class="section-block" id="about" aria-labelledby="about-heading">
+  <div class="container">
+    <SectionDivider number="01" label="ABOUT" />
+
+    <h2 class="section-heading" id="about-heading" data-reveal="up">
+      The Engineer <strong>Behind the interface</strong>
+    </h2>
+
+    <div class="about-editorial">
+      <p class="about-statement" data-reveal="up" data-reveal-delay="80">
+        I&apos;m <strong>Andrés Arrias</strong>, a <strong>Computer Engineer</strong> who found in{' '}
+        <strong>frontend development</strong> the place where logic and creativity meet.
+      </p>
+
+      <aside class="about-mantra" aria-label="Personal philosophy" data-reveal="up" data-reveal-delay="120">
+        <h3 class="about-mantra__title">Keep moving.</h3>
+        <p class="about-mantra__text">
+          The world changes, needs grow, and technologies evolve. I learn and adapt right alongside
+          them.
+        </p>
+      </aside>
+
+      <div class="about-columns">
+        <p data-reveal="up" data-reveal-delay="160">
+          Although my degree gave me tools from many areas of computing, I chose{' '}
+          <strong>frontend</strong> because it lets me be creative and, above all, see what I
+          build &mdash; work that anyone can experience with no technical barriers in the way.
+        </p>
+        <p data-reveal="up" data-reveal-delay="240">
+          What sets me apart is that I don&apos;t let details slip: every pixel, every transition,
+          and every code decision is made with the intention of delivering something polished and
+          efficient. To me, a project isn&apos;t just a deliverable &mdash; it&apos;s a piece of
+          who I am.
+        </p>
+      </div>
+    </div>
+
+    <dl class="about-ledger" aria-label="Profile details">
+      <div class="ledger-row" data-reveal="up" data-reveal-delay="0">
+        <span class="ledger-num" aria-hidden="true">01</span>
+        <dt class="ledger-label">Availability</dt>
+        <dd class="ledger-value">{aboutData.availability}</dd>
+      </div>
+
+      <div class="ledger-row" data-reveal="up" data-reveal-delay="60">
+        <span class="ledger-num" aria-hidden="true">02</span>
+        <dt class="ledger-label">Also part of</dt>
+        <dd class="ledger-value">
+          <a
+            href={aboutData.studio.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="ledger-link"
+          >
+            <span>{aboutData.studio.label}</span>
+            <span class="ledger-link__arrow" aria-hidden="true">↗</span>
+          </a>
+        </dd>
+      </div>
+
+      <div class="ledger-row" data-reveal="up" data-reveal-delay="120">
+        <span class="ledger-num" aria-hidden="true">03</span>
+        <dt class="ledger-label">Education</dt>
+        <dd class="ledger-value">{aboutData.education}</dd>
+      </div>
+
+      <div class="ledger-row" data-reveal="up" data-reveal-delay="180">
+        <span class="ledger-num" aria-hidden="true">04</span>
+        <dt class="ledger-label">Core Stack</dt>
+        <dd class="ledger-value ledger-stack">
+          {
+            aboutData.coreStack.map((tech, index) => (
+              <span class="ledger-stack__item">
+                <span class="ledger-stack__tech">{tech}</span>
+                {index < aboutData.coreStack.length - 1 && (
+                  <span class="ledger-stack__sep" aria-hidden="true">
+                    &middot;
+                  </span>
+                )}
+              </span>
+            ))
+          }
+        </dd>
+      </div>
+
+      <div class="ledger-row" data-reveal="up" data-reveal-delay="240">
+        <span class="ledger-num" aria-hidden="true">05</span>
+        <dt class="ledger-label">Location &amp; Languages</dt>
+        <dd class="ledger-value">
+          {aboutData.basedIn}
+          <span class="ledger-time-wrap" data-local-time-slot hidden>
+            <span class="ledger-stack__sep" aria-hidden="true"> &middot; </span>
+            <span class="ledger-time" data-local-time-value></span>
+          </span>
+          <span class="ledger-stack__sep" aria-hidden="true"> / </span>
+          {aboutData.languages}
+        </dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<script>
+  import { initLocalTime } from '../scripts/localTime';
+
+  initLocalTime();
+</script>
+
+<style>
+  .about-editorial {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1.5rem, 3vw, 3rem);
+    row-gap: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .about-statement {
+    grid-column: 1 / 10;
+    font-size: clamp(1.5rem, 2.75vw, 2.55rem);
+    line-height: 1.26;
+    letter-spacing: -0.025em;
+    font-weight: 400;
+    color: var(--text-muted);
+    max-width: 32ch;
+  }
+
+  .about-statement strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .about-mantra {
+    grid-column: 1 / 4;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .about-mantra__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 1.65vw, 1.55rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+
+  .about-mantra__text {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+
+  .about-columns {
+    grid-column: 5 / 13;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3.5vw, 3.5rem);
+    font-size: clamp(0.95rem, 1.08vw, 1.04rem);
+    line-height: 1.75;
+    color: var(--text-secondary);
+  }
+
+  .about-columns strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* Minimalist Hairline Ledger */
+  .about-ledger {
+    margin-top: clamp(3.5rem, 7vw, 6.5rem);
+    border-top: 1px solid var(--border);
+  }
+
+  .about-ledger:hover .ledger-row:not(:hover) {
+    opacity: 0.42;
+  }
+
+  .ledger-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 2fr);
+    align-items: baseline;
+    gap: 1.5rem;
+    padding-block: clamp(1.15rem, 2.2vw, 1.65rem);
+    border-bottom: 1px solid var(--border);
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .ledger-row::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background-color: var(--text);
+    transform: scaleX(0);
+    transform-origin: left center;
+    pointer-events: none;
+    transition: transform 420ms var(--ease-out);
+  }
+
+  .ledger-row:hover::after {
+    transform: scaleX(1);
+  }
+
+  .ledger-num {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: var(--text-subtle);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .ledger-row:hover .ledger-num {
+    color: var(--text);
+  }
+
+  .ledger-label {
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .ledger-row:hover .ledger-label {
+    color: var(--text-secondary);
+  }
+
+  .ledger-value {
+    font-size: clamp(0.98rem, 1.2vw, 1.12rem);
+    font-weight: 400;
+    color: var(--text);
+    transition: transform 360ms var(--ease-out);
+  }
+
+  .ledger-row:hover .ledger-value {
+    transform: translateX(6px);
+  }
+
+  .ledger-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--text);
+  }
+
+  .ledger-link__arrow {
+    display: inline-block;
+    color: var(--text-muted);
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .ledger-link:hover .ledger-link__arrow {
+    transform: translate(4px, -4px);
+    color: var(--text);
+  }
+
+  .ledger-stack {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+  }
+
+  .ledger-stack__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: clamp(0.84rem, 1vw, 0.94rem);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .ledger-stack__tech {
+    display: inline-block;
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  .ledger-stack:hover .ledger-stack__tech:not(:hover) {
+    opacity: 0.38;
+  }
+
+  .ledger-stack__tech:hover {
+    transform: translateY(-1px);
+  }
+
+  .ledger-stack__sep {
+    color: var(--text-subtle);
+  }
+
+  .ledger-time {
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 960px) {
+    .about-statement,
+    .about-mantra,
+    .about-columns {
+      grid-column: 1 / -1;
+    }
+
+    .about-mantra {
+      max-width: 42ch;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .about-columns {
+      grid-template-columns: 1fr;
+    }
+
+    .ledger-row {
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+      row-gap: 0.4rem;
+    }
+
+    .ledger-value {
+      grid-column: 2 / -1;
+    }
+  }
+</style>

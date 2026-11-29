@@ -1,0 +1,100 @@
+---
+import SEO from '../components/SEO.astro';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <SEO title={title} description={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Sansation:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('theme');
+        const theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('has-reveal');
+          if (!window.location.hash || window.location.hash === '#home') {
+            if ('scrollRestoration' in history) {
+              history.scrollRestoration = 'manual';
+            }
+            window.scrollTo(0, 0);
+            document.documentElement.classList.add('has-intro');
+          }
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <slot />
+    <script>
+      const revealNodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+
+      if (revealNodes.length > 0) {
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+          revealNodes.forEach((el) => el.classList.add('is-revealed'));
+        } else {
+          revealNodes.forEach((el) => {
+            const delay = el.dataset.revealDelay;
+            if (delay) {
+              el.style.setProperty('--reveal-delay', `${delay}ms`);
+            }
+          });
+
+          const revealObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-revealed');
+                  revealObserver.unobserve(entry.target);
+                }
+              });
+            },
+            {
+              rootMargin: '0px 0px -2% 0px',
+              threshold: 0.01,
+            }
+          );
+
+          revealNodes.forEach((el) => revealObserver.observe(el));
+
+          // Ensure elements near the very bottom of the page always reveal when scrolled to the end
+          const revealVisibleBottom = () => {
+            const nearBottom =
+              window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 32;
+            if (!nearBottom) return;
+            revealNodes.forEach((el) => {
+              if (!el.classList.contains('is-revealed')) {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight) {
+                  el.classList.add('is-revealed');
+                  revealObserver.unobserve(el);
+                }
+              }
+            });
+          };
+
+          window.addEventListener('scroll', revealVisibleBottom, { passive: true });
+          revealVisibleBottom();
+        }
+      }
+    </script>
+  </body>
+</html>
