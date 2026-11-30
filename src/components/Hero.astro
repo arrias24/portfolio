@@ -155,15 +155,15 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
 
       window.setTimeout(() => {
         docEl.classList.add('intro-marks');
-      }, 360);
+      }, 850);
 
       window.setTimeout(() => {
         docEl.classList.add('intro-ui');
-      }, 620);
+      }, 1450);
 
       window.setTimeout(() => {
         docEl.classList.add('intro-done');
-      }, 950);
+      }, 2550);
     }
   }
 
@@ -220,8 +220,8 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
 
   :global(html.has-intro:not(.intro-done)) .hero-mark {
     transition:
-      transform 720ms var(--ease-out) var(--enter-delay),
-      opacity 600ms var(--ease-out) var(--enter-delay);
+      transform 1250ms var(--ease-out) var(--enter-delay),
+      opacity 1050ms var(--ease-out) var(--enter-delay);
   }
 
   :global(html.has-intro:not(.intro-marks)) .hero-mark {
@@ -247,7 +247,7 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
     --mark-opacity: 0.65;
     --enter-x: 24vw;
     --enter-y: -22vh;
-    --enter-delay: 50ms;
+    --enter-delay: 140ms;
     top: 11%;
     right: 5%;
     width: clamp(110px, 13.5vw, 195px);
@@ -260,7 +260,7 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
     --mark-opacity: 0.45;
     --enter-x: 0vw;
     --enter-y: -24vh;
-    --enter-delay: 100ms;
+    --enter-delay: 260ms;
     top: 8%;
     left: 55%;
     width: clamp(80px, 9vw, 130px);
@@ -273,7 +273,7 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
     --mark-opacity: 0.55;
     --enter-x: -26vw;
     --enter-y: 0vh;
-    --enter-delay: 80ms;
+    --enter-delay: 200ms;
     top: 50%;
     left: 5%;
     width: clamp(92px, 11vw, 155px);
@@ -286,7 +286,7 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
     --mark-opacity: 0.8;
     --enter-x: 26vw;
     --enter-y: 12vh;
-    --enter-delay: 30ms;
+    --enter-delay: 80ms;
     bottom: 14%;
     right: 6%;
     width: clamp(140px, 17.5vw, 255px);
@@ -299,7 +299,7 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
     --mark-opacity: 0.55;
     --enter-x: -14vw;
     --enter-y: 26vh;
-    --enter-delay: 120ms;
+    --enter-delay: 320ms;
     bottom: 12%;
     left: 20%;
     width: clamp(98px, 12vw, 170px);
@@ -409,9 +409,9 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
     transform: translate3d(0, 0.45em, 0) scale(0.94);
     filter: blur(4px);
     transition:
-      opacity 580ms var(--ease-out) calc(120ms + var(--char-i, 0) * 68ms),
-      transform 680ms var(--ease-out) calc(120ms + var(--char-i, 0) * 68ms),
-      filter 620ms var(--ease-out) calc(120ms + var(--char-i, 0) * 68ms);
+      opacity 850ms var(--ease-out) calc(200ms + var(--char-i, 0) * 105ms),
+      transform 980ms var(--ease-out) calc(200ms + var(--char-i, 0) * 105ms),
+      filter 900ms var(--ease-out) calc(200ms + var(--char-i, 0) * 105ms);
   }
 
   :global(html.has-intro.intro-letters) .wordmark-char {
@@ -428,16 +428,16 @@ const lastChars = Array.from(siteConfig.wordmarkLast);
   .hero-ctas,
   .hero-meta {
     transition:
-      opacity 740ms var(--ease-out),
-      transform 800ms var(--ease-out);
+      opacity 1000ms var(--ease-out),
+      transform 1100ms var(--ease-out);
   }
 
   .hero-ctas {
-    transition-delay: 110ms;
+    transition-delay: 200ms;
   }
 
   .hero-meta {
-    transition-delay: 200ms;
+    transition-delay: 380ms;
   }
 
   :global(html.has-intro:not(.intro-ui)) .hero-subtitle,
