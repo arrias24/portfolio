@@ -34,6 +34,7 @@ const jsonLd = {
       name: siteConfig.name,
       alternateName: 'Andres Arrias',
       url: siteConfig.url,
+      image: ogImageURL.href,
       email: `mailto:${siteConfig.email}`,
       jobTitle: content.seo.role,
       description,
@@ -59,11 +60,27 @@ const jsonLd = {
       '@type': 'WebSite',
       '@id': `${siteConfig.url}/#website`,
       url: siteConfig.url,
-      name: title,
+      name: siteConfig.name,
+      alternateName: 'Andres Arrias',
       description,
       inLanguage: lang,
       publisher: { '@id': `${siteConfig.url}/#person` },
     },
+    ...(!noindex
+      ? [
+          {
+            '@type': 'ProfilePage',
+            '@id': `${canonicalURL.href}#webpage`,
+            url: canonicalURL.href,
+            name: title,
+            description,
+            inLanguage: lang,
+            isPartOf: { '@id': `${siteConfig.url}/#website` },
+            mainEntity: { '@id': `${siteConfig.url}/#person` },
+            about: { '@id': `${siteConfig.url}/#person` },
+          },
+        ]
+      : []),
   ],
 };
 ---

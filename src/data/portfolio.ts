@@ -60,7 +60,7 @@ export const portfolioContent = {
       role: 'Computer Engineer & Frontend Developer',
       title: 'Andrés Arrias — Computer Engineer & Frontend Developer',
       description:
-        'Computer Engineer & Frontend Developer crafting fast, detail-driven Webflow, React, and Astro web experiences. Independent freelancer & Heden Studio developer.',
+        'Andrés Arrias — Computer Engineer & Frontend Developer crafting fast Webflow, React, and Astro web experiences. Freelancer & Heden Studio developer.',
       ogLocale: 'en_US',
     },
     skipLink: 'Skip to main content',
@@ -319,7 +319,7 @@ export const portfolioContent = {
       role: 'Ingeniero en Computación y Desarrollador Frontend',
       title: 'Andrés Arrias — Ingeniero en Computación y Desarrollador Frontend',
       description:
-        'Ingeniero en Computación y Desarrollador Frontend creando experiencias web rápidas y detallistas en Webflow, React y Astro. Freelancer independiente y desarrollador en Heden Studio.',
+        'Andrés Arrias — Ingeniero en Computación y Desarrollador Frontend en Webflow, React y Astro. Freelancer y desarrollador en Heden Studio.',
       ogLocale: 'es_ES',
     },
     skipLink: 'Ir al contenido principal',
