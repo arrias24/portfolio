@@ -144,6 +144,8 @@ const resolveHref = (href: string) => {
 </header>
 
 <script>
+  import { runInkThemeTransition, type Theme } from '../scripts/themeTransition';
+
   const root = document.documentElement;
   const themeButtons = document.querySelectorAll<HTMLButtonElement>('[data-theme-set]');
   const themeMeta = document.getElementById('theme-color-meta');
@@ -159,17 +161,34 @@ const resolveHref = (href: string) => {
     }
   }
 
+  function applyTheme(next: Theme) {
+    root.setAttribute('data-theme', next);
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+    syncThemeUI(next);
+  }
+
   const initialTheme = root.getAttribute('data-theme') || 'dark';
   syncThemeUI(initialTheme);
 
   themeButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const next = btn.dataset.themeSet === 'light' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try {
-        localStorage.setItem('theme', next);
-      } catch {}
-      syncThemeUI(next);
+    btn.addEventListener('click', (event) => {
+      const next: Theme = btn.dataset.themeSet === 'light' ? 'light' : 'dark';
+      const current = root.getAttribute('data-theme') || 'dark';
+      if (next === current) return;
+
+      const rect = btn.getBoundingClientRect();
+      const hasPointerCoords = event.clientX !== 0 || event.clientY !== 0;
+      const originX = hasPointerCoords ? event.clientX : rect.left + rect.width / 2;
+      const originY = hasPointerCoords ? event.clientY : rect.top + rect.height / 2;
+
+      runInkThemeTransition({
+        nextTheme: next,
+        originX,
+        originY,
+        applyTheme,
+      });
     });
   });
 
