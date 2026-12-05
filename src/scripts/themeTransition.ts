@@ -156,22 +156,24 @@ function ensureInkSvg(): InkSvgRefs {
 
   const defs = createSvgElement('defs');
 
-  // Lightweight 2-primitive filter: cached heightmap + 1D LUT threshold (no per-frame noise)
+  // Lightweight 2-primitive filter in objectBoundingBox units so it always covers
+  // 100% of ::view-transition-new(root), including mobile dynamic browser toolbars.
   const filter = createSvgElement('filter', {
     id: FILTER_ID,
-    filterUnits: 'userSpaceOnUse',
+    filterUnits: 'objectBoundingBox',
+    primitiveUnits: 'objectBoundingBox',
     x: '0',
     y: '0',
-    width: '100%',
-    height: '100%',
+    width: '1',
+    height: '1',
     'color-interpolation-filters': 'sRGB',
   });
 
   const feImage = createSvgElement('feImage', {
     x: '0',
     y: '0',
-    width: '100%',
-    height: '100%',
+    width: '1',
+    height: '1',
     preserveAspectRatio: 'none',
     result: 'heightmap',
   });
@@ -203,19 +205,19 @@ function ensureInkSvg(): InkSvgRefs {
 
   const mask = createSvgElement('mask', {
     id: MASK_ID,
-    maskUnits: 'userSpaceOnUse',
-    maskContentUnits: 'userSpaceOnUse',
+    maskUnits: 'objectBoundingBox',
+    maskContentUnits: 'objectBoundingBox',
     x: '0',
     y: '0',
-    width: '100%',
-    height: '100%',
+    width: '1',
+    height: '1',
   });
 
   const maskRect = createSvgElement('rect', {
     x: '0',
     y: '0',
-    width: '100%',
-    height: '100%',
+    width: '1',
+    height: '1',
     fill: '#000000',
     filter: `url(#${FILTER_ID})`,
   });
@@ -415,7 +417,7 @@ function setThreshold(refs: InkSvgRefs, threshold: number): void {
  * GPU-baked domain-warped ink heightmap originating from the trigger point.
  */
 export function runInkThemeTransition(options: ThemeTransitionOptions): void {
-  const { nextTheme, originX, originY, applyTheme, duration = 1350 } = options;
+  const { nextTheme, originX, originY, applyTheme, duration = 2200 } = options;
   const root = document.documentElement;
   const doc = document as DocumentWithViewTransition;
 
@@ -450,17 +452,6 @@ export function runInkThemeTransition(options: ThemeTransitionOptions): void {
   }
 
   const refs = ensureInkSvg();
-  const vwStr = String(vw);
-  const vhStr = String(vh);
-
-  refs.mask.setAttribute('width', vwStr);
-  refs.mask.setAttribute('height', vhStr);
-  refs.maskRect.setAttribute('width', vwStr);
-  refs.maskRect.setAttribute('height', vhStr);
-  refs.filter.setAttribute('width', vwStr);
-  refs.filter.setAttribute('height', vhStr);
-  refs.feImage.setAttribute('width', vwStr);
-  refs.feImage.setAttribute('height', vhStr);
   refs.feImage.setAttribute('href', heightmapUrl);
   refs.feImage.setAttributeNS(XLINK_NS, 'xlink:href', heightmapUrl);
   setThreshold(refs, -0.05);

@@ -22,8 +22,10 @@ const description = Astro.props.description ?? content.seo.description;
 const baseUrl = Astro.site ?? siteConfig.url;
 const canonicalURL = new URL(Astro.url.pathname, baseUrl);
 const ogImageURL = new URL(ogImage, baseUrl);
+const logoURL = new URL('/favicon-512x512.png', baseUrl);
 const enURL = new URL('/', baseUrl);
 const esURL = new URL('/es/', baseUrl);
+const siteName = 'Andres Arrias';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -31,10 +33,15 @@ const jsonLd = {
     {
       '@type': 'Person',
       '@id': `${siteConfig.url}/#person`,
-      name: siteConfig.name,
-      alternateName: 'Andres Arrias',
+      name: siteName,
+      alternateName: [siteConfig.name],
       url: siteConfig.url,
-      image: ogImageURL.href,
+      image: {
+        '@type': 'ImageObject',
+        url: logoURL.href,
+        width: 512,
+        height: 512,
+      },
       email: `mailto:${siteConfig.email}`,
       jobTitle: content.seo.role,
       description,
@@ -59,11 +66,12 @@ const jsonLd = {
     {
       '@type': 'WebSite',
       '@id': `${siteConfig.url}/#website`,
-      url: siteConfig.url,
-      name: siteConfig.name,
-      alternateName: 'Andres Arrias',
+      url: `${siteConfig.url}/`,
+      name: siteName,
+      alternateName: [siteConfig.name, 'andresarrias.me'],
       description,
       inLanguage: lang,
+      image: logoURL.href,
       publisher: { '@id': `${siteConfig.url}/#person` },
     },
     ...(!noindex
@@ -89,7 +97,8 @@ const jsonLd = {
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>{title}</title>
 <meta name="description" content={description} />
-<meta name="author" content={siteConfig.name} />
+<meta name="author" content={siteName} />
+<meta name="application-name" content={siteName} />
 <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
 <meta name="theme-color" content="#111111" id="theme-color-meta" />
 
@@ -103,7 +112,11 @@ const jsonLd = {
     </>
   )
 }
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="sitemap" href="/sitemap-index.xml" />
@@ -113,7 +126,7 @@ const jsonLd = {
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:site_name" content={siteConfig.name} />
+<meta property="og:site_name" content={siteName} />
 <meta property="og:locale" content={content.seo.ogLocale} />
 <meta property="og:locale:alternate" content={lang === 'en' ? 'es_ES' : 'en_US'} />
 <meta property="og:image" content={ogImageURL} />
